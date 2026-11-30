@@ -25,29 +25,29 @@ function glow(g: CanvasRenderingContext2D, x: number, y: number, r: number, col:
   g.fillRect(0, 0, SW, SH);
 }
 
-/** Lock screen: a dawn-sky wallpaper — the same sky the page is set in. */
+/** Lock screen: white melting into TMS red — the same light the page is set in. */
 export function lockScreen(store: string) {
   const [c, g] = base();
   const bg = g.createLinearGradient(0, 0, 0, SH);
-  bg.addColorStop(0, "#090e2e");
-  bg.addColorStop(0.42, "#2a3a9e");
-  bg.addColorStop(0.78, "#b57fc4");
-  bg.addColorStop(1, "#ffb9ae");
+  bg.addColorStop(0, "#ffffff");
+  bg.addColorStop(0.45, "#fdeaea");
+  bg.addColorStop(0.8, "#f08a8d");
+  bg.addColorStop(1, "#e31e24");
   g.fillStyle = bg;
   g.fillRect(0, 0, SW, SH);
-  glow(g, 160, 1150, 620, "rgba(170,195,255,0.35)");
-  glow(g, 600, 1380, 520, "rgba(255,170,190,0.45)");
-  glow(g, 360, 300, 420, "rgba(120,140,255,0.25)");
+  glow(g, 180, 1200, 600, "rgba(227,30,36,0.35)");
+  glow(g, 580, 1420, 520, "rgba(181,18,27,0.45)");
+  glow(g, 360, 300, 420, "rgba(255,255,255,0.8)");
   island(g);
-  g.fillStyle = "rgba(255,255,255,0.85)";
+  g.fillStyle = "rgba(17,17,17,0.7)";
   g.textAlign = "center";
   g.font = `400 34px ${font()}`;
   g.fillText(store, SW / 2, 250);
-  g.fillStyle = "#fff";
+  g.fillStyle = "#111";
   g.font = `300 236px ${font()}`;
   g.fillText("9:41", SW / 2, 480);
   for (const x of [118, SW - 118]) {
-    g.fillStyle = "rgba(255,255,255,0.16)";
+    g.fillStyle = "rgba(255,255,255,0.28)";
     g.beginPath();
     g.arc(x, SH - 150, 52, 0, 7);
     g.fill();
@@ -62,12 +62,12 @@ export function lockScreen(store: string) {
 /** Diagnostics screen: what "Certified Renewed" means, on the device itself. */
 export function gradeScreen() {
   const [c, g] = base();
-  g.fillStyle = "#0b0b0e";
+  g.fillStyle = "#ffffff";
   g.fillRect(0, 0, SW, SH);
-  glow(g, SW / 2, 380, 520, "rgba(255,59,48,0.16)");
+  glow(g, SW / 2, 380, 520, "rgba(227,30,36,0.08)");
   island(g);
   g.textAlign = "left";
-  g.fillStyle = "#ff3b30";
+  g.fillStyle = "#e31e24";
   g.beginPath();
   g.arc(70, 250, 9, 0, 7);
   g.fill();
@@ -75,41 +75,41 @@ export function gradeScreen() {
   g.letterSpacing = "4px";
   g.fillText("CERTIFIED RENEWED", 94, 259);
   g.letterSpacing = "0px";
-  g.fillStyle = "#fff";
+  g.fillStyle = "#111";
   g.font = `400 150px ${font()}`;
   g.fillText("Superb", 56, 420);
-  g.fillStyle = "#8a8a8f";
+  g.fillStyle = "#666";
   g.font = `400 30px ${font()}`;
   g.fillText("Battery health", 60, 525);
   g.textAlign = "right";
-  g.fillStyle = "#fff";
+  g.fillStyle = "#111";
   g.fillText("94%", SW - 60, 525);
-  g.fillStyle = "#232328";
+  g.fillStyle = "#eeeeee";
   g.beginPath();
   g.roundRect(60, 555, SW - 120, 14, 7);
   g.fill();
   const bar = g.createLinearGradient(60, 0, SW - 60, 0);
-  bar.addColorStop(0, "#2e5bff");
-  bar.addColorStop(1, "#ff3b30");
+  bar.addColorStop(0, "#b5121b");
+  bar.addColorStop(1, "#e31e24");
   g.fillStyle = bar;
   g.beginPath();
   g.roundRect(60, 555, (SW - 120) * 0.94, 14, 7);
   g.fill();
   ["Display", "Battery", "Cameras", "Audio", "Sensors", "Body & ports"].forEach((t, i) => {
     const y = 700 + i * 112;
-    g.fillStyle = "rgba(255,255,255,0.1)";
+    g.fillStyle = "rgba(0,0,0,0.08)";
     g.fillRect(60, y - 62, SW - 120, 1.5);
     g.textAlign = "left";
-    g.fillStyle = "#fff";
+    g.fillStyle = "#111";
     g.font = `400 40px ${font()}`;
     g.fillText(t, 60, y);
     g.textAlign = "right";
-    g.fillStyle = "#8a8a8f";
+    g.fillStyle = "#e31e24";
     g.font = `400 30px ${font()}`;
     g.fillText("Passed", SW - 60, y);
   });
   g.textAlign = "center";
-  g.fillStyle = "#8a8a8f";
+  g.fillStyle = "#666";
   g.font = `400 28px ${mono()}`;
   g.fillText("32 / 32 CHECKS", SW / 2, SH - 120);
   return c;
@@ -119,21 +119,32 @@ export function gradeScreen() {
 export function welcomeScreen(store: string) {
   const [c, g] = base();
   const bg = g.createLinearGradient(0, 0, 0, SH);
-  bg.addColorStop(0, "#f4f1ec");
-  bg.addColorStop(1, "#f3dedd");
+  bg.addColorStop(0, "#ffffff");
+  bg.addColorStop(1, "#fbecec");
   g.fillStyle = bg;
   g.fillRect(0, 0, SW, SH);
-  glow(g, SW / 2, 760, 560, "rgba(46,91,255,0.12)");
+  glow(g, SW / 2, 760, 560, "rgba(227,30,36,0.10)");
   island(g);
+  g.fillStyle = "#e31e24";
+  g.beginPath();
+  g.roundRect(SW / 2 - 110, 360, 220, 134, 18);
+  g.fill();
+  g.save();
+  g.fillStyle = "#fff";
   g.textAlign = "center";
-  g.fillStyle = "#0a0a0b";
-  g.font = `400 118px ${font()}`;
+  g.font = `800 96px ${font()}`;
+  g.setTransform(1, 0, -0.24, 1, 112, 0);
+  g.fillText("tms", SW / 2, 462);
+  g.restore();
+  g.textAlign = "center";
+  g.fillStyle = "#111";
+  g.font = `400 92px ${font()}`;
   const words = store.split(" ");
   const lines = words.length > 1 ? [words.slice(0, Math.ceil(words.length / 2)).join(" "), words.slice(Math.ceil(words.length / 2)).join(" ")] : [store];
-  lines.forEach((l, i) => g.fillText(l, SW / 2, 700 + i * 122 - (lines.length - 1) * 61));
+  lines.forEach((l, i) => g.fillText(l, SW / 2, 660 + i * 100));
   g.fillStyle = "#6b6a66";
   g.font = `400 36px ${font()}`;
-  g.fillText("Welcome home.", SW / 2, 900);
+  g.fillText("Welcome home.", SW / 2, 660 + lines.length * 100 + 20);
   g.fillStyle = "rgba(10,10,11,0.75)";
   g.beginPath();
   g.roundRect(SW / 2 - 120, SH - 34, 240, 10, 5);

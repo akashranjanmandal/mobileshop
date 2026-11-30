@@ -28,6 +28,7 @@ export function Showcase({ s, products }: { s: Settings; products: Product[] }) 
   const brands = Object.entries(products.reduce<Record<string, number>>((m, p) => ((m[p.brand] = (m[p.brand] ?? 0) + 1), m), {}))
     .sort((a, b) => b[1] - a[1])
     .slice(0, 6);
+  if (!brands.length) brands.push(["Every major brand", 0]);
 
   // only render 3D while the scene is on screen
   useEffect(() => {
@@ -66,24 +67,21 @@ export function Showcase({ s, products }: { s: Settings; products: Product[] }) 
             const n = st.progress < 0.1 ? -1 : Math.min(3, Math.floor((st.progress - 0.1) / 0.225));
             setStep(n);
             scene.kick();
-            root.current!.dataset.theme = n === 3 ? "light" : "dark";
           },
         },
       });
       tl.set({}, {}, 0);
       // 1 · Choose — phone turns to show its back, the sky begins to lighten
       tl.to(q("[data-hero]"), { autoAlpha: 0, y: -40, duration: 0.5 }, 0.6)
-        .to(pose, { x: 1.5, my: 0.55, ry: Math.PI - 0.5, rx: 0.14, rz: -0.08, duration: 1 }, 0.6)
-        .to(q("[data-sky=dawn]"), { opacity: 0.45, duration: 1 }, 0.6)
-        .to(q("[data-stars]"), { opacity: 0.4, duration: 1 }, 0.6);
+        .to(pose, { x: 1.5, my: 0.02, ry: Math.PI - 0.5, rx: 0.14, rz: -0.08, duration: 1 }, 0.6)
+        .to(q("[data-sky=mist]"), { opacity: 0.55, duration: 1 }, 0.6);
       show(caps[0], 1.1);
       show(q("[data-panel=brands]")[0], 1.2);
       // 2 · Inspect — phone tips toward you, a band of light scans it
       hide(caps[0], 2.4);
       hide(q("[data-panel=brands]")[0], 2.4);
       tl.to(pose, { x: 0, ry: Math.PI + 0.22, rx: -0.32, rz: 0.04, s: 0.96, duration: 1 }, 2.4)
-        .to(q("[data-sky=dawn]"), { opacity: 1, duration: 1 }, 2.4)
-        .to(q("[data-stars]"), { opacity: 0, duration: 1 }, 2.4)
+        .to(q("[data-sky=mist]"), { opacity: 1, duration: 1 }, 2.4)
         .to(pose, { scanOn: 1, duration: 0.2 }, 2.9)
         .fromTo(pose, { scan: 0 }, { scan: 1, duration: 1.4, ease: "none" }, 2.9)
         .to(pose, { scanOn: 0, duration: 0.2 }, 4.3);
@@ -99,8 +97,7 @@ export function Showcase({ s, products }: { s: Settings; products: Product[] }) 
       // 4 · Yours — daylight, the phone settles face-on and greets its owner
       hide(caps[2], 6.3);
       hide(q("[data-panel=grades]")[0], 6.3);
-      tl.to(q("[data-sky=day]"), { opacity: 1, duration: 1 }, 6.3)
-        .to(root.current, { color: "#0a0a0b", duration: 1 }, 6.3)
+      tl.to(q("[data-sky=mist]"), { opacity: 0.25, duration: 1 }, 6.3)
         .to(pose, { x: 0, ry: Math.PI * 2, rx: 0, rz: 0, s: 1.08, duration: 1 }, 6.3)
         .to(pose, { screen: 2, duration: 0.12 }, 6.75);
       show(caps[3], 6.9);
@@ -110,15 +107,13 @@ export function Showcase({ s, products }: { s: Settings; products: Product[] }) 
   );
 
   return (
-    <section id="top" ref={root} data-theme="dark" className="relative h-[480svh] text-paper md:h-[620svh]">
+    <section id="top" ref={root} data-theme="light" className="relative h-[480svh] bg-paper text-ink md:h-[620svh]">
       <span id="story" className="absolute top-[100svh]" aria-hidden />
-      <div className="sticky top-0 h-[100svh] overflow-hidden">
-        {/* sky: three static layers, only their opacity changes */}
-        <div className="absolute inset-0 bg-[linear-gradient(180deg,#04061a_0%,#0c1342_45%,#232a6b_75%,#4a3a78_100%)]" />
-        <div data-sky="dawn" className="absolute inset-0 opacity-0 bg-[linear-gradient(180deg,#121a4d_0%,#3d4fae_38%,#b490cf_72%,#ffc4bd_100%)]" />
-        <div data-sky="day" className="absolute inset-0 opacity-0 bg-[linear-gradient(180deg,#dfe6ff_0%,#eef0fa_45%,#f8efeb_100%)]" />
-        <div data-stars className="absolute inset-0 opacity-70 [background:radial-gradient(1px_1px_at_12%_18%,#fff,transparent),radial-gradient(1px_1px_at_28%_8%,#fff,transparent),radial-gradient(1.5px_1.5px_at_44%_22%,#fff,transparent),radial-gradient(1px_1px_at_63%_12%,#fff,transparent),radial-gradient(1px_1px_at_78%_26%,#fff,transparent),radial-gradient(1.5px_1.5px_at_90%_9%,#fff,transparent),radial-gradient(1px_1px_at_8%_40%,#fff,transparent),radial-gradient(1px_1px_at_70%_38%,#fff,transparent)]" />
-        <div className="absolute inset-x-0 bottom-0 h-1/2 bg-[radial-gradient(ellipse_80%_70%_at_50%_100%,rgba(255,255,255,0.28),transparent_70%)]" />
+      <div className="sticky top-0 h-[100lvh] overflow-hidden">
+        {/* dreamy white: soft light, a red mist that deepens through the story; only opacity animates */}
+        <div className="absolute inset-0 bg-[radial-gradient(38%_42%_at_72%_50%,rgba(227,30,36,0.10),transparent_70%),linear-gradient(180deg,#ffffff_0%,#fafafa_60%,#f7f0f0_100%)]" />
+        <div data-sky="mist" className="absolute inset-0 opacity-0 bg-[radial-gradient(55%_48%_at_70%_55%,rgba(227,30,36,0.20),transparent_72%),radial-gradient(42%_40%_at_15%_88%,rgba(227,30,36,0.12),transparent_70%),radial-gradient(40%_35%_at_90%_10%,rgba(255,170,170,0.25),transparent_70%)]" />
+        <div className="absolute inset-x-0 top-0 h-1/3 bg-[radial-gradient(ellipse_70%_100%_at_50%_0%,rgba(255,255,255,0.9),transparent_70%)]" />
 
         <PhoneScene store={s.store_name} active={active} />
 
@@ -132,57 +127,72 @@ export function Showcase({ s, products }: { s: Settings; products: Product[] }) 
                 </span>
               ))}
             </h1>
-            <p data-hero-in className="mt-6 max-w-[26rem] text-[1rem] leading-relaxed text-white/65">
+            <p data-hero-in className="mt-6 max-w-[26rem] text-[1rem] leading-relaxed text-stone">
               {s.hero_sub}
             </p>
             <div data-hero-in className="mt-8 flex gap-2">
-              <Pill href="#shelf">Explore phones</Pill>
+              <Pill href="#shelf" variant="ink">
+                Explore phones
+              </Pill>
               <Pill href="#visit" variant="line">
                 Visit the store
               </Pill>
             </div>
           </div>
           <div data-hero-in className="hidden items-end justify-between md:absolute md:flex md:inset-x-[max(1.25rem,1.4vw)] md:bottom-6">
-            <p className="t-label text-white/55">
+            <p className="t-label text-stone">
               <span className="dot-new">New</span>
               <span className="mx-3 opacity-40">/</span>
               <span className="dot-renewed">Certified Renewed</span>
             </p>
-            <p className="t-label hidden text-white/55 md:block">Scroll to begin</p>
+            <p className="t-label hidden text-stone md:block">Scroll to begin</p>
           </div>
         </div>
 
-        {/* panels beside the phone */}
-        <div data-panel="brands" className="px-page absolute left-0 top-[16%] hidden w-[min(22rem,40vw)] md:block">
-          <p className="t-label mb-3 opacity-55">On the counter today</p>
-          {(brands.length ? brands : [["Every major brand", 0] as [string, number]]).map(([b, n]) => (
-            <div key={b} className="flex justify-between border-t border-current/15 py-2.5">
-              <span>{b}</span>
-              {n ? <span className="tnum opacity-55">{String(n).padStart(2, "0")}</span> : null}
-            </div>
-          ))}
+        {/* panels beside the phone: compact chips on phones, full lists on desktop */}
+        <div data-panel="brands" className="px-page absolute inset-x-0 top-[11%] md:right-auto md:top-[16%] md:w-[min(22rem,40vw)]">
+          <p className="t-label mb-3 text-stone">On the counter today</p>
+          <div className="flex flex-wrap gap-1.5 md:hidden">
+            {brands.map(([b, n]) => (
+              <span key={b} className="pill pill-line h-8 gap-2 bg-paper/70 px-3 text-[0.82rem]">
+                {b} <span className="tnum text-stone">{n}</span>
+              </span>
+            ))}
+          </div>
+          <div className="hidden md:block">
+            {brands.map(([b, n]) => (
+              <div key={b} className="flex justify-between border-t border-ink/12 py-2.5">
+                <span>{b}</span>
+                <span className="tnum text-stone">{String(n).padStart(2, "0")}</span>
+              </div>
+            ))}
+          </div>
         </div>
-        <div data-panel="checks" className="px-page absolute right-0 top-[16%] hidden w-[min(20rem,32vw)] md:block">
-          <p className="t-label mb-3 opacity-55">32-point check</p>
-          {CHECKS.map((c) => (
-            <div key={c} data-check className="flex items-center justify-between border-t border-current/15 py-2.5">
-              <span>{c}</span>
-              <span className="t-label opacity-70">Pass</span>
-            </div>
-          ))}
+        <div data-panel="checks" className="px-page absolute inset-x-0 top-[11%] md:left-auto md:top-[16%] md:w-[min(20rem,32vw)]">
+          <p className="t-label mb-3 text-stone">32-point check</p>
+          <div className="grid grid-cols-2 gap-x-6 md:block">
+            {CHECKS.map((c) => (
+              <div key={c} data-check className="flex items-center justify-between border-t border-ink/12 py-1.5 text-[0.85rem] md:py-2.5 md:text-[1rem]">
+                <span>{c}</span>
+                <span className="t-label text-red">Pass</span>
+              </div>
+            ))}
+          </div>
         </div>
-        <div data-panel="grades" className="px-page absolute left-0 top-[16%] hidden w-[min(24rem,40vw)] md:block">
-          <p className="t-label mb-3 opacity-55">Three honest grades</p>
-          {GRADES.map((g) => (
-            <div key={g.name} className="border-t border-current/15 py-3">
-              <p className="text-[1.15rem]">{g.name}</p>
-              <p className="mt-1 text-[0.85rem] leading-snug opacity-60">{g.line}</p>
-            </div>
-          ))}
+        <div data-panel="grades" className="px-page absolute inset-x-0 top-[11%] md:right-auto md:top-[16%] md:w-[min(24rem,40vw)]">
+          <p className="t-label mb-3 text-stone">Three honest grades</p>
+          <div className="grid grid-cols-3 gap-3 md:block">
+            {GRADES.map((g) => (
+              <div key={g.name} className="border-t border-ink/12 py-2 md:py-3">
+                <p className="text-[0.95rem] md:text-[1.15rem]">{g.name}</p>
+                <p className="mt-1 hidden text-[0.85rem] leading-snug text-stone md:block">{g.line}</p>
+              </div>
+            ))}
+          </div>
         </div>
 
         {/* captions + step rail */}
-        <div className="px-page absolute inset-x-0 bottom-0 flex items-end gap-6 pb-8 md:gap-10 md:pb-10">
+        <div className="px-page absolute inset-x-0 bottom-[calc(100lvh-100svh)] flex items-end gap-6 pb-6 md:gap-10 md:pb-10">
           <ol className={`hidden flex-col gap-2 transition-opacity duration-500 md:flex ${step < 0 ? "opacity-0" : ""}`} aria-hidden>
             {STEPS.map((st, i) => (
               <li key={st.tag} className={`pill pill-line h-8 justify-center transition-all duration-500 ${i === step ? "w-24" : "w-11 opacity-45"}`}>

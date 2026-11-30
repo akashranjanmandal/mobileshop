@@ -3,6 +3,7 @@
 import type { CSSProperties } from "react";
 import type { Settings } from "@/lib/types";
 import { scrollToHash } from "./motion";
+import { Mark } from "./ui";
 
 export function Footer({ s }: { s: Settings }) {
   const links: [string, string][] = [
@@ -14,7 +15,10 @@ export function Footer({ s }: { s: Settings }) {
   return (
     <footer data-theme="dark" className="overflow-hidden bg-ink text-paper">
       <div className="px-page grid gap-10 pt-16 text-[0.9rem] sm:grid-cols-2 lg:grid-cols-4">
-        <p className="max-w-[18rem] text-ash">New and Certified Renewed phones. Browse here, buy in store.</p>
+        <div>
+          <Mark />
+          <p className="mt-5 max-w-[18rem] text-ash">New and Certified Renewed phones in Egra. Browse here, buy in store.</p>
+        </div>
         <ul className="space-y-1.5">
           {links.map(([l, h]) => (
             <li key={h}>
@@ -39,20 +43,35 @@ export function Footer({ s }: { s: Settings }) {
               {s.email}
             </a>
           </li>
-          {s.instagram && (
+          {s.phone2 && (
             <li>
-              <a href={s.instagram} target="_blank" rel="noopener noreferrer" className="opacity-70 hover:opacity-100">
-                Instagram
+              <a href={`tel:${s.phone2.replace(/[^\d+]/g, "")}`} className="opacity-70 hover:opacity-100">
+                {s.phone2}
               </a>
             </li>
           )}
+          <li className="flex gap-4 pt-2">
+            {(
+              [
+                ["Instagram", s.instagram],
+                ["Facebook", s.facebook],
+                ["YouTube", s.youtube],
+              ] as const
+            )
+              .filter(([, u]) => u)
+              .map(([l, u]) => (
+                <a key={l} href={u} target="_blank" rel="noopener noreferrer" className="text-red transition-opacity hover:opacity-80">
+                  {l} ↗
+                </a>
+              ))}
+          </li>
         </ul>
       </div>
       {/* wordmark sized to the full width from its own letter count */}
       <p
         aria-hidden
         style={{ "--n": Math.max(s.store_name.length, 4) } as CSSProperties}
-        className="t-mega px-page mt-16 whitespace-nowrap pb-2 text-[calc((100vw-2.8vw)/var(--n)*1.72)] leading-[0.8]"
+        className="t-mega px-page mt-16 whitespace-nowrap pb-2 text-[calc((100vw-2.8vw)/var(--n)*1.72)] leading-[0.8] text-red"
       >
         {s.store_name}
       </p>

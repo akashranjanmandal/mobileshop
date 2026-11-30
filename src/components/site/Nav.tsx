@@ -14,7 +14,8 @@ const LINKS = [
 /** Inverts over whatever is beneath it (mix-blend difference), so it reads on ink and bone alike. */
 export function Nav({ name }: { name: string }) {
   const [open, setOpen] = useState(false);
-  const [dark, setDark] = useState(true);
+  const [theme, setTheme] = useState("light");
+  const dark = theme !== "light";
 
   // take the colour of whichever section sits under the bar
   useEffect(() => {
@@ -22,12 +23,16 @@ export function Nav({ name }: { name: string }) {
     const check = () => {
       raf = 0;
       const el = document.elementsFromPoint(innerWidth / 2, 30).find((n) => !n.closest("header"))?.closest<HTMLElement>("[data-theme]");
-      if (el) setDark(el.dataset.theme === "dark");
+      if (el) setTheme(el.dataset.theme ?? "light");
     };
     const onScroll = () => (raf ||= requestAnimationFrame(check));
     check();
     addEventListener("scroll", onScroll, { passive: true });
-    return () => removeEventListener("scroll", onScroll);
+    addEventListener("preloader:done", check);
+    return () => {
+      removeEventListener("scroll", onScroll);
+      removeEventListener("preloader:done", check);
+    };
   }, []);
   const panel = useRef<HTMLDivElement>(null);
   const toggle = (next: boolean) => {
@@ -51,9 +56,9 @@ export function Nav({ name }: { name: string }) {
 
   return (
     <>
-      <header className={`px-page pointer-events-none fixed inset-x-0 top-0 z-50 grid grid-cols-[1fr_auto_1fr] items-center py-4 transition-colors duration-500 ${dark || open ? "text-paper" : "text-ink"}`}>
+      <header className={`px-page pointer-events-none fixed inset-x-0 top-0 z-50 grid grid-cols-[1fr_auto_1fr] items-center py-4 transition-colors duration-500 ${dark && !open ? "text-paper" : "text-ink"}`}>
         <a href="#top" onClick={(e) => (e.preventDefault(), go("#top"))} className="pointer-events-auto flex items-center gap-2.5 justify-self-start text-[0.95rem] tracking-tight" aria-label={`${name}, back to top`}>
-          <Mark />
+          <Mark invert={theme === "red" && !open} />
           <span className="hidden sm:inline">{name}</span>
         </a>
         <nav aria-label="Primary" className="pointer-events-auto hidden gap-7 text-[0.88rem] md:flex">
@@ -78,10 +83,10 @@ export function Nav({ name }: { name: string }) {
         </div>
       </header>
 
-      <div ref={panel} id="menu" inert={!open} className="px-page fixed inset-0 z-40 hidden flex-col justify-between bg-ink pb-8 pt-24 text-paper">
+      <div ref={panel} id="menu" inert={!open} className="px-page fixed inset-0 z-40 hidden flex-col justify-between bg-paper pb-8 pt-24 text-ink">
         <ul>
           {LINKS.map(([l, h], i) => (
-            <li key={h} className="border-b border-white/10">
+            <li key={h} className="border-b border-ink/10">
               <a href={h} onClick={(e) => (e.preventDefault(), go(h))} className="flex items-baseline justify-between py-4">
                 <span className="line t-display text-[3.2rem]">
                   <span>{l}</span>
@@ -92,7 +97,7 @@ export function Nav({ name }: { name: string }) {
           ))}
         </ul>
         <div className="grid gap-2">
-          <Pill href="#shelf" onClick={() => toggle(false)} className="w-full justify-center !h-12">
+          <Pill href="#shelf" onClick={() => toggle(false)} variant="ink" className="w-full justify-center !h-12">
             Explore phones
           </Pill>
           <Pill href="#visit" onClick={() => toggle(false)} variant="line" className="w-full justify-center !h-12">

@@ -36,12 +36,14 @@ export function Pill({ children, href, onClick, variant = "solid", external, typ
   );
 }
 
-export function Mark({ className = "" }: { className?: string }) {
+/** TMS badge: red block, heavy slanted "tms" — after the logo on the store's card. */
+export function Mark({ className = "", invert }: { className?: string; invert?: boolean }) {
   return (
-    <svg viewBox="0 0 24 24" className={`size-6 ${className}`} aria-hidden>
-      <circle cx="12" cy="12" r="11" fill="none" stroke="currentColor" strokeWidth="1.2" />
-      <rect x="8.2" y="5" width="7.6" height="14" rx="2.2" fill="none" stroke="currentColor" strokeWidth="1.2" />
-      <circle cx="10.6" cy="7.7" r="0.9" fill="currentColor" />
+    <svg viewBox="0 0 46 28" className={`h-7 w-auto ${className}`} role="img" aria-label="TMS">
+      <rect width="46" height="28" rx="4" fill={invert ? "#fff" : "#e31e24"} />
+      <text x="23" y="20" textAnchor="middle" fill={invert ? "#e31e24" : "#fff"} fontSize="17" fontWeight="800" fontStyle="italic" letterSpacing="-0.6" transform="skewX(-14) translate(5 0)" style={{ fontFamily: "var(--font-host)" }}>
+        tms
+      </text>
     </svg>
   );
 }

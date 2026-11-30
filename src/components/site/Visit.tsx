@@ -21,7 +21,7 @@ export function Visit({ s, products }: { s: Settings; products: Product[] }) {
               {[
                 ["Address", s.address],
                 ["Hours", s.hours],
-                ["Phone", s.phone],
+                ["Phone", [s.phone, s.phone2].filter(Boolean).join("  ·  ")],
                 ["Email", s.email],
               ].map(([k, v]) => (
                 <div key={k} className="grid grid-cols-[7rem_1fr] gap-4 border-b border-ink/15 py-4 text-[1rem]" data-fade>

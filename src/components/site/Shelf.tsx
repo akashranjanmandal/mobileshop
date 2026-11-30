@@ -57,7 +57,7 @@ export function Shelf({ products, onOpen }: { products: Product[]; onOpen: (p: P
                 <sup className="tnum text-[0.4em] opacity-60">{count(k)}</sup>
               </span>
               <span className={`mt-1 hidden text-[0.85rem] text-stone transition-opacity duration-500 sm:block ${kind === k ? "" : "opacity-50"}`}>{d}</span>
-              <span className={`absolute -bottom-px left-0 h-0.5 w-full origin-left transition-transform duration-700 ease-[var(--ease-out)] ${k === "new" ? "bg-blue" : "bg-red"} ${kind === k ? "scale-x-100" : "scale-x-0"}`} />
+              <span className={`absolute -bottom-px left-0 h-0.5 w-full origin-left transition-transform duration-700 ease-[var(--ease-out)] ${k === "new" ? "bg-ink" : "bg-red"} ${kind === k ? "scale-x-100" : "scale-x-0"}`} />
             </button>
           ))}
         </div>

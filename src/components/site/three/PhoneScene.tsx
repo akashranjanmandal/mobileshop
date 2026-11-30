@@ -2,7 +2,6 @@
 
 import { Environment, Lightformer, RoundedBox, Sparkles } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Bloom, EffectComposer } from "@react-three/postprocessing";
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { pose, scene } from "./pose";
@@ -38,7 +37,7 @@ function panel(w: number, h: number, r: number) {
 
 type Finish = { back?: string; frame?: string };
 
-export function Phone({ store, back = "#3c4c9c", frame = "#b9bcc6", still = false }: { store: string; still?: boolean } & Finish) {
+export function Phone({ store, back = "#c8161d", frame = "#c9ccd3", still = false }: { store: string; still?: boolean } & Finish) {
   const group = useRef<THREE.Group>(null);
   const grade = useRef<THREE.MeshBasicMaterial>(null);
   const welcome = useRef<THREE.MeshBasicMaterial>(null);
@@ -82,7 +81,7 @@ export function Phone({ store, back = "#3c4c9c", frame = "#b9bcc6", still = fals
     const t = still ? 0 : state.clock.elapsedTime;
     const k = 1 - Math.exp(-dt * 4.5); // frame-rate independent easing
     const tx = phone ? 0 : pose.x, ty = pose.y + (phone ? pose.my : 0) + Math.sin(t * 0.8) * 0.04;
-    const ts = pose.s * (phone ? 0.72 : 1);
+    const ts = pose.s * (phone ? 0.64 : 1);
     g.position.x += (tx - g.position.x) * k;
     g.position.y += (ty - g.position.y) * k;
     g.rotation.x += (pose.rx + Math.sin(t * 0.6) * 0.015 - g.rotation.x) * k;
@@ -183,13 +182,13 @@ export function Phone({ store, back = "#3c4c9c", frame = "#b9bcc6", still = fals
   );
 }
 
-/** Studio light, tinted for the dreamy palette: blue from the left, blush from the right. Rendered once. */
+/** Bright studio light for a white set: cool white key, a red-tinted rim from the right. Rendered once. */
 export function Studio() {
   return (
     <Environment resolution={256} frames={1}>
       <Lightformer form="rect" intensity={3} position={[0, 4, 2]} scale={[10, 3, 1]} />
-      <Lightformer form="rect" intensity={2.4} color="#9fb4ff" position={[-5, 1, 1]} rotation-y={Math.PI / 2} scale={[8, 2, 1]} />
-      <Lightformer form="rect" intensity={2.2} color="#ffb6c8" position={[5, -0.5, 1]} rotation-y={-Math.PI / 2} scale={[8, 2, 1]} />
+      <Lightformer form="rect" intensity={2.6} color="#eef1f6" position={[-5, 1, 1]} rotation-y={Math.PI / 2} scale={[8, 2, 1]} />
+      <Lightformer form="rect" intensity={2.4} color="#ff9a9a" position={[5, -0.5, 1]} rotation-y={-Math.PI / 2} scale={[8, 2, 1]} />
       <Lightformer form="circle" intensity={1.5} position={[0, 0, 6]} scale={3} />
       <Lightformer form="rect" intensity={1.2} position={[0, -4, -2]} rotation-x={-Math.PI / 2} scale={[10, 4, 1]} />
     </Environment>
@@ -212,12 +211,7 @@ export default function PhoneScene({ store, active }: { store: string; active: b
       <Studio />
       <directionalLight position={[3, 4, 5]} intensity={0.6} />
       <Phone store={store} />
-      {!lite && <Sparkles count={70} scale={[10, 6, 4]} size={1.4} speed={0.18} opacity={0.4} color="#e4e9ff" noise={0.6} />}
-      {!lite && (
-        <EffectComposer multisampling={0}>
-          <Bloom mipmapBlur intensity={0.5} luminanceThreshold={0.62} luminanceSmoothing={0.2} radius={0.7} />
-        </EffectComposer>
-      )}
+      {!lite && <Sparkles count={60} scale={[10, 6, 4]} size={1.3} speed={0.16} opacity={0.35} color="#e31e24" noise={0.6} />}
     </Canvas>
   );
 }

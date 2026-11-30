@@ -152,8 +152,8 @@ export async function saveSettings(b: Record<string, unknown>): Promise<Result> 
       sql: "INSERT INTO settings(key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value",
       args: [k, str(b[k], 600)],
     }));
-  for (const k of ["map_url", "instagram"])
-    if (b[k] && !/^https:\/\//.test(String(b[k]))) return { error: `${k === "map_url" ? "Map" : "Instagram"} link must start with https://` };
+  for (const k of ["map_url", "instagram", "facebook", "youtube"])
+    if (b[k] && !/^https:\/\//.test(String(b[k]))) return { error: `The ${k.replace("_url", "")} link must start with https://` };
   if (stmts.length) await db.batch(stmts, "write");
   changed();
   return {};

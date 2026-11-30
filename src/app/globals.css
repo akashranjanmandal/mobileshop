@@ -1,19 +1,19 @@
 @import "tailwindcss";
 
 /*
-  Design system — "Signal"
-  Two worlds: ink (cinematic, dark) and bone (editorial, light).
-  Blue = brand new, red = certified renewed. Accents only, never decoration.
+  Design system — The Mobile Store (TMS)
+  White is the ground, black is the voice, TMS red is the signature.
+  Black dot = brand new, red dot = certified renewed.
 */
 @theme {
-  --color-ink: #0a0a0b;
-  --color-ink-2: #151517;
-  --color-ash: #8a8a8f;
-  --color-bone: #e9e7e3;
-  --color-paper: #f7f6f3;
-  --color-stone: #6b6a66;
-  --color-blue: #2e5bff;
-  --color-red: #ff3b30;
+  --color-ink: #111111;
+  --color-ink-2: #1c1c1c;
+  --color-ash: #8c8c8c;
+  --color-bone: #f3f3f3;
+  --color-paper: #ffffff;
+  --color-stone: #666666;
+  --color-red: #e31e24;
+  --color-red-deep: #b5121b;
   --font-sans: var(--font-host), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
@@ -24,7 +24,7 @@
 html {
   font-size: clamp(15px, 0.32vw + 11.5px, 30px);
   -webkit-text-size-adjust: 100%;
-  background: var(--color-ink);
+  background: var(--color-paper);
   color: var(--color-ink);
 }
 body {
@@ -34,8 +34,8 @@ body {
   background: var(--color-paper);
 }
 ::selection {
-  background: var(--color-ink);
-  color: var(--color-paper);
+  background: var(--color-red);
+  color: #fff;
 }
 :focus-visible {
   outline: 1px solid currentColor;
@@ -195,7 +195,7 @@ html.lenis body {
   border-radius: 50%;
 }
 .dot-new::before {
-  background: var(--color-blue);
+  background: var(--color-ink);
 }
 .dot-renewed::before {
   background: var(--color-red);

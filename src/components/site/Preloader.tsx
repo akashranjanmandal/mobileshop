@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { gsap, lenisRef } from "./motion";
+import { Mark } from "./ui";
 
 /**
  * Covers the page until the fonts are in and the 3D phone has drawn its first frame,
@@ -60,9 +61,12 @@ export function Preloader({ name }: { name: string }) {
   }, []);
 
   return (
-    <div ref={root} className="preloader px-page fixed inset-0 z-[100] flex flex-col justify-between bg-ink pb-6 pt-6 text-paper [clip-path:inset(0_0_0_0)]" aria-hidden>
-      <span className="t-label line text-ash">
-        <span>New &amp; Certified Renewed</span>
+    <div ref={root} className="preloader px-page fixed inset-0 z-[100] flex flex-col justify-between bg-paper pb-6 pt-6 text-ink [clip-path:inset(0_0_0_0)]" aria-hidden>
+      <span className="line">
+        <span className="flex items-center gap-3">
+          <Mark />
+          <span className="t-label text-stone">New &amp; Certified Renewed · Egra</span>
+        </span>
       </span>
       <p className="t-display text-[clamp(3rem,9vw,10rem)]">
         {name.split(" ").map((w, i) => (
@@ -73,13 +77,13 @@ export function Preloader({ name }: { name: string }) {
       </p>
       <div data-foot>
         <div className="flex items-end justify-between">
-          <span className="t-label text-ash">Opening the showroom</span>
+          <span className="t-label text-stone">Opening the showroom</span>
           <span data-num className="tnum text-[clamp(1.5rem,3vw,2.5rem)] leading-none">
             000
           </span>
         </div>
-        <div className="mt-4 h-px w-full bg-white/15">
-          <div data-bar className="h-full origin-left scale-x-0 bg-gradient-to-r from-blue via-[#b490cf] to-red" />
+        <div className="mt-4 h-px w-full bg-ink/10">
+          <div data-bar className="h-full origin-left scale-x-0 bg-red" />
         </div>
       </div>
     </div>
