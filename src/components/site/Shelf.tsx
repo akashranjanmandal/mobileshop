@@ -24,7 +24,7 @@ export function Shelf({ products, onOpen }: { products: Product[]; onOpen: (p: P
   }, [products, kind, brand, q, sort]);
 
   return (
-    <section id="shelf" className="bg-paper pb-24 md:pb-36">
+    <section id="shelf" data-theme="light" className="bg-paper pb-24 md:pb-36">
       <div className="px-page border-t border-ink/10 pt-10">
         <div className="grid gap-8 lg:grid-cols-[1fr_auto] lg:items-end">
           <h2 className="t-display text-[clamp(2.6rem,6vw,7rem)]">

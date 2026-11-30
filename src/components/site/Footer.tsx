@@ -12,7 +12,7 @@ export function Footer({ s }: { s: Settings }) {
     ["Visit", "#visit"],
   ];
   return (
-    <footer className="overflow-hidden bg-ink text-paper">
+    <footer data-theme="dark" className="overflow-hidden bg-ink text-paper">
       <div className="px-page grid gap-10 pt-16 text-[0.9rem] sm:grid-cols-2 lg:grid-cols-4">
         <p className="max-w-[18rem] text-ash">New and Certified Renewed phones. Browse here, buy in store.</p>
         <ul className="space-y-1.5">

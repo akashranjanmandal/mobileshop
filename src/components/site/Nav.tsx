@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { gsap, lenisRef, scrollToHash } from "./motion";
 import { Mark, Pill } from "./ui";
 
@@ -14,6 +14,21 @@ const LINKS = [
 /** Inverts over whatever is beneath it (mix-blend difference), so it reads on ink and bone alike. */
 export function Nav({ name }: { name: string }) {
   const [open, setOpen] = useState(false);
+  const [dark, setDark] = useState(true);
+
+  // take the colour of whichever section sits under the bar
+  useEffect(() => {
+    let raf = 0;
+    const check = () => {
+      raf = 0;
+      const el = document.elementsFromPoint(innerWidth / 2, 30).find((n) => !n.closest("header"))?.closest<HTMLElement>("[data-theme]");
+      if (el) setDark(el.dataset.theme === "dark");
+    };
+    const onScroll = () => (raf ||= requestAnimationFrame(check));
+    check();
+    addEventListener("scroll", onScroll, { passive: true });
+    return () => removeEventListener("scroll", onScroll);
+  }, []);
   const panel = useRef<HTMLDivElement>(null);
   const toggle = (next: boolean) => {
     setOpen(next);
@@ -36,7 +51,7 @@ export function Nav({ name }: { name: string }) {
 
   return (
     <>
-      <header className="px-page pointer-events-none fixed inset-x-0 top-0 z-50 grid grid-cols-[1fr_auto_1fr] items-center py-4 text-white mix-blend-difference">
+      <header className={`px-page pointer-events-none fixed inset-x-0 top-0 z-50 grid grid-cols-[1fr_auto_1fr] items-center py-4 transition-colors duration-500 ${dark || open ? "text-paper" : "text-ink"}`}>
         <a href="#top" onClick={(e) => (e.preventDefault(), go("#top"))} className="pointer-events-auto flex items-center gap-2.5 justify-self-start text-[0.95rem] tracking-tight" aria-label={`${name}, back to top`}>
           <Mark />
           <span className="hidden sm:inline">{name}</span>
@@ -50,7 +65,9 @@ export function Nav({ name }: { name: string }) {
         </nav>
         <div className="pointer-events-auto col-start-3 flex gap-2 justify-self-end">
           <span className="hidden md:inline-flex">
-            <Pill href="#visit">Visit the store</Pill>
+            <Pill href="#visit" variant={dark ? "solid" : "ink"}>
+              Visit the store
+            </Pill>
           </span>
           <button onClick={() => toggle(!open)} aria-expanded={open} aria-controls="menu" className="pill pill-line md:hidden">
             {open ? "Close" : "Menu"}

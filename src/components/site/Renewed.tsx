@@ -15,7 +15,7 @@ const CHECKS = [
 /** What "Certified Renewed" means, in plain words. */
 export function Renewed({ warranty }: { warranty: string }) {
   return (
-    <section id="renewed" className="bg-ink py-24 text-paper md:py-36">
+    <section id="renewed" data-theme="dark" className="bg-ink py-24 text-paper md:py-36">
       <div className="px-page grid gap-14 lg:grid-cols-[1fr_1.15fr] lg:gap-24">
         <div className="lg:sticky lg:top-28 lg:self-start">
           <p className="t-label dot-renewed text-ash" data-fade>

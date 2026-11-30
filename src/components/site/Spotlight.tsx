@@ -17,7 +17,7 @@ export function Spotlight({ products, onOpen }: { products: Product[]; onOpen: (
   };
 
   return (
-    <section id="phones" className="bg-paper pb-20 pt-24 md:pb-28 md:pt-36">
+    <section id="phones" data-theme="light" className="bg-paper pb-20 pt-24 md:pb-28 md:pt-36">
       <h2 className="t-mega px-page text-[clamp(3.2rem,9.3vw,19rem)]">
         <Lines lines={["New.", "Renewed.", "Never second best."]} />
       </h2>

@@ -10,7 +10,7 @@ export function Faq({ s }: { s: Settings }) {
     ["Are the prices on the site final?", "They're updated by the store directly. Offers can change day to day, so the final price is confirmed at the counter."],
   ];
   return (
-    <section className="px-page bg-paper pb-24 md:pb-36">
+    <section data-theme="light" className="px-page bg-paper pb-24 md:pb-36">
       <p className="t-label border-t border-ink/10 pt-10 text-stone">Questions</p>
       <div className="mt-6 border-t border-ink/10">
         {qa.map(([q, a]) => (

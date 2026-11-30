@@ -9,7 +9,7 @@ export function Visit({ s, products }: { s: Settings; products: Product[] }) {
   const [state, action, pending] = useActionState(sendEnquiry, null);
 
   return (
-    <section id="visit" className="bg-bone py-24 md:py-36">
+    <section id="visit" data-theme="light" className="bg-bone py-24 md:py-36">
       <div className="px-page">
         <h2 className="t-mega text-[clamp(4rem,17vw,26rem)]">
           <Lines lines={["Visit."]} />
