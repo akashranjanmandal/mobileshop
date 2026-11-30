@@ -5,20 +5,20 @@ import { inr, type Product } from "@/lib/types";
 import { Photo } from "./Photo";
 import { Lines } from "./ui";
 
-type Kind = "all" | "new" | "renewed";
+type Kind = "new" | "renewed";
 
 /** The full catalogue: text filters, hairline grid, photos edge to edge. */
 export function Shelf({ products, onOpen }: { products: Product[]; onOpen: (p: Product) => void }) {
-  const [kind, setKind] = useState<Kind>("all");
+  const [kind, setKind] = useState<Kind>("new");
   const [brand, setBrand] = useState("");
   const [q, setQ] = useState("");
   const [sort, setSort] = useState("featured");
   const brands = useMemo(() => [...new Set(products.map((p) => p.brand))].sort(), [products]);
-  const count = (k: Kind) => products.filter((p) => k === "all" || p.kind === k).length;
+  const count = (k: Kind) => products.filter((p) => p.kind === k).length;
 
   const list = useMemo(() => {
     const n = q.trim().toLowerCase();
-    const out = products.filter((p) => (kind === "all" || p.kind === kind) && (!brand || p.brand === brand) && (!n || `${p.brand} ${p.name} ${p.storage} ${p.color}`.toLowerCase().includes(n)));
+    const out = products.filter((p) => p.kind === kind && (!brand || p.brand === brand) && (!n || `${p.brand} ${p.name} ${p.storage} ${p.color}`.toLowerCase().includes(n)));
     if (sort !== "featured") out.sort((a, b) => (sort === "low" ? a.price - b.price : b.price - a.price));
     return out;
   }, [products, kind, brand, q, sort]);
@@ -35,23 +35,39 @@ export function Shelf({ products, onOpen }: { products: Product[]; onOpen: (p: P
           </p>
         </div>
 
+        {/* the two shelves */}
+        <div role="tablist" aria-label="Condition" className="mt-12 grid grid-cols-2 border-b border-ink/15">
+          {(
+            [
+              ["new", "Brand New", "Sealed box, full manufacturer warranty"],
+              ["renewed", "Certified Renewed", "32-point checked, graded, store warranty"],
+            ] as const
+          ).map(([k, l, d]) => (
+            <button
+              key={k}
+              role="tab"
+              id={`tab-${k}`}
+              aria-selected={kind === k}
+              aria-controls="shelf-grid"
+              onClick={() => setKind(k)}
+              className="group relative pb-5 pt-2 text-left transition-colors"
+            >
+              <span className={`t-title flex items-baseline gap-2 text-[clamp(1.5rem,3.4vw,3.2rem)] transition-opacity duration-500 ${kind === k ? "" : "opacity-35 group-hover:opacity-70"}`}>
+                <span className={k === "new" ? "dot-new" : "dot-renewed"}>{l}</span>
+                <sup className="tnum text-[0.4em] opacity-60">{count(k)}</sup>
+              </span>
+              <span className={`mt-1 hidden text-[0.85rem] text-stone transition-opacity duration-500 sm:block ${kind === k ? "" : "opacity-50"}`}>{d}</span>
+              <span className={`absolute -bottom-px left-0 h-0.5 w-full origin-left transition-transform duration-700 ease-[var(--ease-out)] ${k === "new" ? "bg-blue" : "bg-red"} ${kind === k ? "scale-x-100" : "scale-x-0"}`} />
+            </button>
+          ))}
+        </div>
+
         {/* filters */}
-        <div className="sticky top-[4.2rem] z-20 -mx-[max(1.25rem,1.4vw)] mt-10 border-b border-ink/10 bg-paper/90 px-[max(1.25rem,1.4vw)] backdrop-blur-md">
+        <div className="sticky top-[4.2rem] z-20 -mx-[max(1.25rem,1.4vw)] border-b border-ink/10 bg-paper px-[max(1.25rem,1.4vw)] md:bg-paper/90 md:backdrop-blur-md">
           <div className="flex flex-wrap items-center gap-x-8 gap-y-3 py-3">
-            <div className="flex gap-6 text-[0.95rem]" role="group" aria-label="Condition">
-              {(
-                [
-                  ["all", "All"],
-                  ["new", "New"],
-                  ["renewed", "Certified Renewed"],
-                ] as const
-              ).map(([k, l]) => (
-                <button key={k} aria-pressed={kind === k} onClick={() => setKind(k)} className="flex items-start gap-1 opacity-45 transition-opacity hover:opacity-80 aria-pressed:opacity-100">
-                  {l}
-                  <sup className="tnum text-[0.65rem]">{count(k)}</sup>
-                </button>
-              ))}
-            </div>
+            <span className="hidden text-[0.9rem] text-stone md:block">
+              Showing {list.length} {kind === "new" ? "brand-new" : "Certified Renewed"} phone{list.length === 1 ? "" : "s"}
+            </span>
             <div className="ml-auto flex w-full items-center gap-6 text-[0.9rem] md:w-auto">
               <label className="flex items-center gap-2">
                 <span className="text-stone">Brand</span>
@@ -78,9 +94,9 @@ export function Shelf({ products, onOpen }: { products: Product[]; onOpen: (p: P
           </div>
         </div>
 
-        <div className="mt-2 grid grid-cols-2 gap-x-2 gap-y-8 md:grid-cols-3 xl:grid-cols-4 min-[2200px]:grid-cols-5" aria-live="polite">
+        <div id="shelf-grid" role="tabpanel" aria-labelledby={`tab-${kind}`} className="mt-2 grid grid-cols-2 gap-x-2 gap-y-8 md:grid-cols-3 xl:grid-cols-4 min-[2200px]:grid-cols-5">
           {list.map((p, i) => (
-            <Card key={p.id} p={p} i={i} onOpen={onOpen} />
+            <Card key={`${kind}-${p.id}`} p={p} i={i} onOpen={onOpen} />
           ))}
         </div>
         {!list.length && (

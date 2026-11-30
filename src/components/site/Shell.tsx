@@ -7,7 +7,10 @@ import { gsap, lenisRef, MOTION, ScrollTrigger, useGSAP } from "./motion";
 /** Smooth scroll + the page's two generic reveals: masked lines rise, [data-fade] blocks settle in. */
 export function Shell({ children }: { children: ReactNode }) {
   useEffect(() => {
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // phones hide/show the address bar while scrolling; recalculating on each of those resizes makes the page jump
+    ScrollTrigger.config({ ignoreMobileResize: true });
+    // touch screens already have native momentum scrolling — smoothing on top of it fights the finger
+    if (matchMedia("(prefers-reduced-motion: reduce), (pointer: coarse)").matches) return;
     const lenis = new Lenis({ lerp: 0.09 });
     lenisRef.current = lenis;
     lenis.on("scroll", ScrollTrigger.update);

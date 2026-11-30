@@ -64,7 +64,10 @@ export function Nav({ name }: { name: string }) {
           ))}
         </nav>
         <div className="pointer-events-auto col-start-3 flex gap-2 justify-self-end">
-          <span className="hidden md:inline-flex">
+          <span className="hidden gap-2 md:inline-flex">
+            <Pill href="#shelf" variant="line">
+              Explore phones
+            </Pill>
             <Pill href="#visit" variant={dark ? "solid" : "ink"}>
               Visit the store
             </Pill>
@@ -88,7 +91,15 @@ export function Nav({ name }: { name: string }) {
             </li>
           ))}
         </ul>
-        <p className="t-label text-ash">New &amp; Certified Renewed · Buy in store</p>
+        <div className="grid gap-2">
+          <Pill href="#shelf" onClick={() => toggle(false)} className="w-full justify-center !h-12">
+            Explore phones
+          </Pill>
+          <Pill href="#visit" onClick={() => toggle(false)} variant="line" className="w-full justify-center !h-12">
+            Visit the store
+          </Pill>
+          <p className="t-label mt-3 text-ash">New &amp; Certified Renewed · Buy in store</p>
+        </div>
       </div>
     </>
   );

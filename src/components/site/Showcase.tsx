@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import { GRADES, type Product, type Settings } from "@/lib/types";
 import { gsap, MOTION, useGSAP } from "./motion";
-import { pose } from "./three/pose";
+import { pose, scene } from "./three/pose";
 import { Pill } from "./ui";
 
 const PhoneScene = dynamic(() => import("./three/PhoneScene"), { ssr: false });
@@ -41,8 +41,13 @@ export function Showcase({ s, products }: { s: Settings; products: Product[] }) 
       const q = gsap.utils.selector(root);
       const mm = gsap.matchMedia();
       mm.add(MOTION, () => {
-        gsap.from(q("[data-hero] .line > span"), { yPercent: 105, duration: 1.4, stagger: 0.08, ease: "expo.out", delay: 0.2 });
-        gsap.from(q("[data-hero-in]"), { opacity: 0, y: 14, duration: 1.2, stagger: 0.08, ease: "expo.out", delay: 0.6 });
+        // the opening plays as the preloader lifts
+        const intro = gsap.timeline({ paused: true });
+        intro.from(q("[data-hero] .line > span"), { yPercent: 105, duration: 1.4, stagger: 0.08, ease: "expo.out" }).from(q("[data-hero-in]"), { opacity: 0, y: 14, duration: 1.2, stagger: 0.08, ease: "expo.out" }, 0.4);
+        const play = () => intro.play();
+        if (document.documentElement.dataset.loaded) play();
+        else addEventListener("preloader:done", play, { once: true });
+        return () => removeEventListener("preloader:done", play);
       });
 
       const caps = q("[data-cap]");
@@ -60,6 +65,7 @@ export function Showcase({ s, products }: { s: Settings; products: Product[] }) 
           onUpdate: (st) => {
             const n = st.progress < 0.1 ? -1 : Math.min(3, Math.floor((st.progress - 0.1) / 0.225));
             setStep(n);
+            scene.kick();
             root.current!.dataset.theme = n === 3 ? "light" : "dark";
           },
         },
@@ -104,7 +110,7 @@ export function Showcase({ s, products }: { s: Settings; products: Product[] }) 
   );
 
   return (
-    <section id="top" ref={root} data-theme="dark" className="relative h-[620svh] text-paper">
+    <section id="top" ref={root} data-theme="dark" className="relative h-[480svh] text-paper md:h-[620svh]">
       <span id="story" className="absolute top-[100svh]" aria-hidden />
       <div className="sticky top-0 h-[100svh] overflow-hidden">
         {/* sky: three static layers, only their opacity changes */}
@@ -130,7 +136,7 @@ export function Showcase({ s, products }: { s: Settings; products: Product[] }) 
               {s.hero_sub}
             </p>
             <div data-hero-in className="mt-8 flex gap-2">
-              <Pill href="#phones">Explore phones</Pill>
+              <Pill href="#shelf">Explore phones</Pill>
               <Pill href="#visit" variant="line">
                 Visit the store
               </Pill>
@@ -191,7 +197,7 @@ export function Showcase({ s, products }: { s: Settings; products: Product[] }) 
                 <p className="mt-3 max-w-[30rem] text-[0.98rem] leading-relaxed opacity-65">{i === 3 ? `Walk in, try it, take it home with a bill and a ${s.warranty} store warranty.` : st.sub}</p>
                 {i === 3 && (
                   <div className="mt-5 flex gap-2">
-                    <Pill href="#phones" variant="ink">
+                    <Pill href="#shelf" variant="ink">
                       See what’s in store
                     </Pill>
                     <Pill href="#visit" variant="line">

@@ -5,7 +5,7 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Bloom, EffectComposer } from "@react-three/postprocessing";
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
-import { pose } from "./pose";
+import { pose, scene } from "./pose";
 import { gradeScreen, lockScreen, welcomeScreen } from "./screens";
 
 // Real proportions: 71.5 × 149.6 × 8.25 mm (a 6.3" flagship), scaled so the height is 3 units.
@@ -36,12 +36,17 @@ function panel(w: number, h: number, r: number) {
   return g;
 }
 
-function Phone({ store }: { store: string }) {
+type Finish = { back?: string; frame?: string };
+
+export function Phone({ store, back = "#3c4c9c", frame = "#b9bcc6", still = false }: { store: string; still?: boolean } & Finish) {
   const group = useRef<THREE.Group>(null);
   const grade = useRef<THREE.MeshBasicMaterial>(null);
   const welcome = useRef<THREE.MeshBasicMaterial>(null);
   const band = useRef<THREE.Mesh>(null);
-  const { size } = useThree();
+  const { size, invalidate } = useThree();
+  useEffect(() => {
+    scene.kick = invalidate;
+  }, [invalidate]);
 
   const geo = useMemo(() => {
     const bt = 0.028, bs = 0.03;
@@ -74,7 +79,7 @@ function Phone({ store }: { store: string }) {
   useFrame((state, dt) => {
     const g = group.current!;
     const phone = size.width < 768;
-    const t = state.clock.elapsedTime;
+    const t = still ? 0 : state.clock.elapsedTime;
     const k = 1 - Math.exp(-dt * 4.5); // frame-rate independent easing
     const tx = phone ? 0 : pose.x, ty = pose.y + (phone ? pose.my : 0) + Math.sin(t * 0.8) * 0.04;
     const ts = pose.s * (phone ? 0.72 : 1);
@@ -89,16 +94,18 @@ function Phone({ store }: { store: string }) {
     const b = band.current!;
     b.position.y = H / 2 - pose.scan * H;
     (b.material as THREE.MeshBasicMaterial).opacity = pose.scanOn * Math.sin(Math.PI * pose.scan);
+    // on-demand mode: keep drawing only until the phone has settled on its target pose
+    if (Math.abs(pose.ry - g.rotation.y) + Math.abs(tx - g.position.x) + Math.abs(ts - g.scale.x) + Math.abs(ty - g.position.y) > 0.002) invalidate();
   });
 
-  const back = -D / 2 - 0.0006;
+  const bz = -D / 2 - 0.0006; // back face depth
   const cam = { x: W / 2 - 0.1 - 0.31, y: H / 2 - 0.1 - 0.31 };
 
   return (
     <group ref={group} position={[pose.x, 0, 0]} rotation={[pose.rx, pose.ry, pose.rz]}>
       {/* titanium frame */}
       <mesh geometry={geo.body}>
-        <meshPhysicalMaterial color="#b9bcc6" metalness={1} roughness={0.28} clearcoat={0.4} clearcoatRoughness={0.3} />
+        <meshPhysicalMaterial color={frame} metalness={1} roughness={0.28} clearcoat={0.4} clearcoatRoughness={0.3} />
       </mesh>
 
       {/* front: black glass, then three stacked screens that cross-fade */}
@@ -116,13 +123,13 @@ function Phone({ store }: { store: string }) {
       </mesh>
 
       {/* back: frosted ultramarine glass */}
-      <mesh geometry={geo.back} position-z={back} rotation-y={Math.PI}>
-        <meshPhysicalMaterial color="#3c4c9c" roughness={0.42} metalness={0.1} clearcoat={0.5} clearcoatRoughness={0.5} />
+      <mesh geometry={geo.back} position-z={bz} rotation-y={Math.PI}>
+        <meshPhysicalMaterial color={back} roughness={0.42} metalness={0.1} clearcoat={0.5} clearcoatRoughness={0.5} />
       </mesh>
       {/* camera plateau, lenses, flash */}
-      <group position={[cam.x, cam.y, back]} rotation-y={Math.PI}>
+      <group position={[cam.x, cam.y, bz]} rotation-y={Math.PI}>
         <mesh geometry={geo.plateau}>
-          <meshPhysicalMaterial color="#4a5ab0" roughness={0.12} metalness={0.2} clearcoat={1} />
+          <meshPhysicalMaterial color={back} roughness={0.12} metalness={0.2} clearcoat={1} />
         </mesh>
         {[
           [0.14, 0.14],
@@ -156,14 +163,14 @@ function Phone({ store }: { store: string }) {
 
       {/* side buttons */}
       <RoundedBox args={[0.02, 0.42, 0.06]} radius={0.01} position={[W / 2 + 0.004, 0.62, 0]}>
-        <meshPhysicalMaterial color="#b9bcc6" metalness={1} roughness={0.25} />
+        <meshPhysicalMaterial color={frame} metalness={1} roughness={0.25} />
       </RoundedBox>
       <RoundedBox args={[0.02, 0.2, 0.06]} radius={0.01} position={[W / 2 + 0.004, -0.42, 0]}>
-        <meshPhysicalMaterial color="#b9bcc6" metalness={1} roughness={0.25} />
+        <meshPhysicalMaterial color={frame} metalness={1} roughness={0.25} />
       </RoundedBox>
       {[0.95, 0.55, 0.2].map((y, i) => (
         <RoundedBox key={i} args={[0.02, i ? 0.3 : 0.14, 0.06]} radius={0.01} position={[-W / 2 - 0.004, y, 0]}>
-          <meshPhysicalMaterial color="#b9bcc6" metalness={1} roughness={0.25} />
+          <meshPhysicalMaterial color={frame} metalness={1} roughness={0.25} />
         </RoundedBox>
       ))}
 
@@ -177,7 +184,7 @@ function Phone({ store }: { store: string }) {
 }
 
 /** Studio light, tinted for the dreamy palette: blue from the left, blush from the right. Rendered once. */
-function Studio() {
+export function Studio() {
   return (
     <Environment resolution={256} frames={1}>
       <Lightformer form="rect" intensity={3} position={[0, 4, 2]} scale={[10, 3, 1]} />
@@ -194,8 +201,9 @@ export default function PhoneScene({ store, active }: { store: string; active: b
   const [lite] = useState(() => innerWidth < 768 || (navigator.hardwareConcurrency ?? 8) <= 4);
   return (
     <Canvas
-      frameloop={active ? "always" : "never"}
-      dpr={lite ? [1, 1.5] : [1, 1.75]}
+      frameloop={!active ? "never" : lite ? "demand" : "always"}
+      dpr={lite ? [1, 1.25] : [1, 1.75]}
+      onCreated={() => requestAnimationFrame(() => requestAnimationFrame(() => dispatchEvent(new Event("scene:ready"))))}
       gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
       camera={{ position: [0, 0, 9], fov: 30 }}
       style={{ position: "absolute", inset: 0 }}
@@ -204,7 +212,7 @@ export default function PhoneScene({ store, active }: { store: string; active: b
       <Studio />
       <directionalLight position={[3, 4, 5]} intensity={0.6} />
       <Phone store={store} />
-      <Sparkles count={lite ? 36 : 70} scale={[10, 6, 4]} size={1.4} speed={0.18} opacity={0.4} color="#e4e9ff" noise={0.6} />
+      {!lite && <Sparkles count={70} scale={[10, 6, 4]} size={1.4} speed={0.18} opacity={0.4} color="#e4e9ff" noise={0.6} />}
       {!lite && (
         <EffectComposer multisampling={0}>
           <Bloom mipmapBlur intensity={0.5} luminanceThreshold={0.62} luminanceSmoothing={0.2} radius={0.7} />

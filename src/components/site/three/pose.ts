@@ -12,3 +12,6 @@ export const pose = {
   scanOn: 0, // band opacity
 };
 export type Pose = typeof pose;
+
+/** Asks the 3D scene for a new frame (phones render on demand, not 60 times a second). */
+export const scene = { kick: () => {} };

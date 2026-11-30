@@ -6,6 +6,7 @@ import { Drawer } from "./Drawer";
 import { Faq } from "./Faq";
 import { Footer } from "./Footer";
 import { Nav } from "./Nav";
+import { Preloader } from "./Preloader";
 import { Renewed } from "./Renewed";
 import { Shell } from "./Shell";
 import { Shelf } from "./Shelf";
@@ -20,6 +21,7 @@ export function Experience({ site }: { site: Site }) {
 
   return (
     <Shell>
+      <Preloader name={s.store_name} />
       <Nav name={s.store_name} />
       <main>
         <Showcase s={s} products={products} />

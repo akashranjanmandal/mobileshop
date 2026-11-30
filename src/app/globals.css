@@ -353,3 +353,14 @@ details[open] .answer {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* failsafe: without JavaScript the preloader removes itself */
+.preloader {
+  animation: preloader-failsafe 0.4s 10s forwards;
+}
+@keyframes preloader-failsafe {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
