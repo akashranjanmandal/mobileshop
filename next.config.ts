@@ -17,12 +17,10 @@ const csp = [
 ].join("; ");
 
 const nextConfig: NextConfig = {
-  cacheComponents: true,
-  partialPrefetching: true,
   poweredByHeader: false,
-  images: { localPatterns: [{ pathname: "/img/**", search: "" }], formats: ["image/avif", "image/webp"] },
-  serverExternalPackages: ["@libsql/client", "sharp"],
-  experimental: { serverActions: { bodySizeLimit: "9mb" } },
+  // photos are already resized to WebP in the admin's browser before upload
+  images: { unoptimized: true },
+  experimental: { serverActions: { bodySizeLimit: "4mb" } },
   async headers() {
     return [
       {
@@ -49,3 +47,5 @@ const nextConfig: NextConfig = {
 };
 
 export default nextConfig;
+
+import('@opennextjs/cloudflare').then(m => m.initOpenNextCloudflareForDev());

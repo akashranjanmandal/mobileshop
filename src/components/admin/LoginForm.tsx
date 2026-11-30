@@ -2,37 +2,34 @@
 
 import { useActionState } from "react";
 import { loginAction } from "@/app/admin/actions";
-import { Btn, Logo } from "@/components/site/ui";
+import { Mark } from "@/components/site/ui";
 
 export function LoginForm() {
   const [state, action, pending] = useActionState(loginAction, null);
   return (
-    <form action={action} className="glass relative w-full max-w-[26rem] animate-[rise_0.9s_var(--ease-dream)] rounded-[2rem] p-8 md:p-10">
-      <Logo name="Store admin" />
-      <h1 className="display mt-10 text-[3rem]">
-        Welcome <em>back.</em>
-      </h1>
-      <p className="mt-2 text-[0.9rem] text-ink/55">Sign in to manage phones, prices and enquiries.</p>
-      <div className="mt-8 grid gap-3">
-        <div className="field">
-          <input id="email" name="email" type="email" required autoComplete="username" placeholder=" " />
-          <label htmlFor="email">Email</label>
-        </div>
-        <div className="field">
-          <input id="password" name="password" type="password" required autoComplete="current-password" placeholder=" " />
-          <label htmlFor="password">Password</label>
-        </div>
+    <form action={action} className="w-full max-w-[24rem] animate-[up_0.8s_var(--ease-out)]">
+      <Mark className="size-8" />
+      <h1 className="t-display mt-10 text-[2.8rem]">Store admin</h1>
+      <p className="mt-2 text-[0.92rem] text-ash">Phones, prices, photos and enquiries.</p>
+      <div className="mt-8 grid gap-1">
+        <label className="uf">
+          <span>Email</span>
+          <input name="email" type="email" required autoComplete="username" />
+        </label>
+        <label className="uf">
+          <span>Password</span>
+          <input name="password" type="password" required autoComplete="current-password" />
+        </label>
       </div>
       {state?.error && (
         <p role="alert" className="mt-4 text-[0.9rem] text-red">
           {state.error}
         </p>
       )}
-      <div className="mt-8">
-        <Btn type="submit" disabled={pending}>
-          {pending ? "Signing in…" : "Sign in"}
-        </Btn>
-      </div>
+      <button type="submit" disabled={pending} className="block-btn mt-8 !bg-paper !text-ink">
+        <span>{pending ? "Signing in…" : "Sign in"}</span>
+        <span aria-hidden>→</span>
+      </button>
     </form>
   );
 }

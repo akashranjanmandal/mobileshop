@@ -2,147 +2,121 @@
 
 import { useMemo, useState } from "react";
 import { inr, type Product } from "@/lib/types";
-import { ProductVisual } from "./ProductVisual";
-import { tilt, untilt } from "./tilt";
-import { Split } from "./ui";
+import { Photo } from "./Photo";
+import { Lines } from "./ui";
 
 type Kind = "all" | "new" | "renewed";
-type Sort = "featured" | "low" | "high";
 
-export function Shelf({ products, brands, onOpen }: { products: Product[]; brands: string[]; onOpen: (p: Product) => void }) {
+/** The full catalogue: text filters, hairline grid, photos edge to edge. */
+export function Shelf({ products, onOpen }: { products: Product[]; onOpen: (p: Product) => void }) {
   const [kind, setKind] = useState<Kind>("all");
   const [brand, setBrand] = useState("");
   const [q, setQ] = useState("");
-  const [sort, setSort] = useState<Sort>("featured");
+  const [sort, setSort] = useState("featured");
+  const brands = useMemo(() => [...new Set(products.map((p) => p.brand))].sort(), [products]);
+  const count = (k: Kind) => products.filter((p) => k === "all" || p.kind === k).length;
 
   const list = useMemo(() => {
-    const needle = q.trim().toLowerCase();
-    const out = products.filter(
-      (p) =>
-        (kind === "all" || p.kind === kind) &&
-        (!brand || p.brand === brand) &&
-        (!needle || `${p.brand} ${p.name} ${p.storage} ${p.color}`.toLowerCase().includes(needle)),
-    );
+    const n = q.trim().toLowerCase();
+    const out = products.filter((p) => (kind === "all" || p.kind === kind) && (!brand || p.brand === brand) && (!n || `${p.brand} ${p.name} ${p.storage} ${p.color}`.toLowerCase().includes(n)));
     if (sort !== "featured") out.sort((a, b) => (sort === "low" ? a.price - b.price : b.price - a.price));
     return out;
   }, [products, kind, brand, q, sort]);
 
   return (
-    <section id="shelf" className="relative bg-paper py-24 md:py-36">
-      <div className="wrap">
-        <div className="flex flex-wrap items-end justify-between gap-8">
-          <div>
-            <p data-reveal className="eyebrow mb-5 text-blue">The shelf</p>
-            <h2 data-split className="display text-[clamp(3rem,7vw,8.5rem)]">
-              <Split text="Pick it up. *Feel* it." />
-            </h2>
-          </div>
-          <p data-reveal className="max-w-sm text-ink/60">
-            Prices and specs are live from our store. Like something? Reserve it on WhatsApp and it&apos;ll be waiting for you at the counter.
+    <section id="shelf" className="bg-paper pb-24 md:pb-36">
+      <div className="px-page border-t border-ink/10 pt-10">
+        <div className="grid gap-8 lg:grid-cols-[1fr_auto] lg:items-end">
+          <h2 className="t-display text-[clamp(2.6rem,6vw,7rem)]">
+            <Lines lines={["The shelf."]} />
+          </h2>
+          <p className="max-w-[24rem] text-[0.95rem] leading-relaxed text-stone" data-fade>
+            Live prices from the store. See one you like? Reserve it on WhatsApp and it will be waiting at the counter.
           </p>
         </div>
 
         {/* filters */}
-        <div data-reveal className="sticky top-3 z-20 mt-12 flex flex-col gap-3 rounded-[1.6rem] p-2 glass md:top-24 lg:flex-row lg:items-center">
-          <div className="flex gap-1 rounded-full bg-ink/5 p-1" role="group" aria-label="Condition">
-            {(
-              [
-                ["all", "All"],
-                ["new", "Brand New"],
-                ["renewed", "Certified Renewed"],
-              ] as const
-            ).map(([k, l]) => (
-              <button
-                key={k}
-                aria-pressed={kind === k}
-                onClick={() => setKind(k)}
-                className="flex-1 whitespace-nowrap rounded-full px-4 py-2.5 text-[0.85rem] font-medium transition-all duration-500 aria-pressed:bg-ink aria-pressed:text-white aria-pressed:shadow-lg lg:flex-none"
-              >
-                {l}
-              </button>
-            ))}
-          </div>
-          <div className="no-scrollbar flex gap-1.5 overflow-x-auto lg:flex-1">
-            <button className="chip shrink-0" aria-pressed={!brand} onClick={() => setBrand("")}>
-              Every brand
-            </button>
-            {brands.map((b) => (
-              <button key={b} className="chip shrink-0" aria-pressed={brand === b} onClick={() => setBrand(brand === b ? "" : b)}>
-                {b}
-              </button>
-            ))}
-          </div>
-          <div className="flex gap-2">
-            <label className="relative flex-1 lg:w-56">
-              <span className="sr-only">Search phones</span>
-              <input
-                value={q}
-                onChange={(e) => setQ(e.target.value)}
-                placeholder="Search a model…"
-                className="w-full rounded-full border border-ink/10 bg-white/70 px-5 py-2.5 text-[0.9rem] outline-none transition focus:border-blue focus:bg-white"
-              />
-            </label>
-            <label>
-              <span className="sr-only">Sort</span>
-              <select value={sort} onChange={(e) => setSort(e.target.value as Sort)} className="h-full rounded-full border border-ink/10 bg-white/70 px-4 text-[0.85rem] outline-none focus:border-blue">
-                <option value="featured">Featured</option>
-                <option value="low">Price: low → high</option>
-                <option value="high">Price: high → low</option>
-              </select>
-            </label>
+        <div className="sticky top-[4.2rem] z-20 -mx-[max(1.25rem,1.4vw)] mt-10 border-b border-ink/10 bg-paper/90 px-[max(1.25rem,1.4vw)] backdrop-blur-md">
+          <div className="flex flex-wrap items-center gap-x-8 gap-y-3 py-3">
+            <div className="flex gap-6 text-[0.95rem]" role="group" aria-label="Condition">
+              {(
+                [
+                  ["all", "All"],
+                  ["new", "New"],
+                  ["renewed", "Certified Renewed"],
+                ] as const
+              ).map(([k, l]) => (
+                <button key={k} aria-pressed={kind === k} onClick={() => setKind(k)} className="flex items-start gap-1 opacity-45 transition-opacity hover:opacity-80 aria-pressed:opacity-100">
+                  {l}
+                  <sup className="tnum text-[0.65rem]">{count(k)}</sup>
+                </button>
+              ))}
+            </div>
+            <div className="ml-auto flex w-full items-center gap-6 text-[0.9rem] md:w-auto">
+              <label className="flex items-center gap-2">
+                <span className="text-stone">Brand</span>
+                <select value={brand} onChange={(e) => setBrand(e.target.value)} className="bg-transparent outline-none">
+                  <option value="">All</option>
+                  {brands.map((b) => (
+                    <option key={b}>{b}</option>
+                  ))}
+                </select>
+              </label>
+              <label className="flex items-center gap-2">
+                <span className="text-stone">Sort</span>
+                <select value={sort} onChange={(e) => setSort(e.target.value)} className="bg-transparent outline-none">
+                  <option value="featured">Featured</option>
+                  <option value="low">Price ↑</option>
+                  <option value="high">Price ↓</option>
+                </select>
+              </label>
+              <label className="ml-auto flex-1 border-b border-ink/20 md:ml-0 md:w-48 md:flex-none">
+                <span className="sr-only">Search phones</span>
+                <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search" className="w-full bg-transparent py-1 outline-none placeholder:text-stone" />
+              </label>
+            </div>
           </div>
         </div>
 
-        {/* grid */}
-        <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4" aria-live="polite">
+        <div className="mt-2 grid grid-cols-2 gap-x-2 gap-y-8 md:grid-cols-3 xl:grid-cols-4 min-[2200px]:grid-cols-5" aria-live="polite">
           {list.map((p, i) => (
-            <ProductCard key={`${p.id}-${kind}-${brand}-${sort}`} p={p} i={i} onOpen={onOpen} />
+            <Card key={p.id} p={p} i={i} onOpen={onOpen} />
           ))}
         </div>
         {!list.length && (
-          <div className="mt-10 rounded-[2rem] border border-dashed border-ink/15 p-16 text-center text-ink/55">
-            {products.length ? "Nothing matches that yet — try another brand, or ask us in store. We restock every week." : "Fresh stock is being unboxed. Check back very soon."}
-          </div>
+          <p className="py-24 text-center text-stone">
+            {products.length ? "Nothing matches that yet. We restock every week — ask us in store." : "Fresh stock is being unboxed. Check back soon."}
+          </p>
         )}
       </div>
     </section>
   );
 }
 
-function ProductCard({ p, i, onOpen }: { p: Product; i: number; onOpen: (p: Product) => void }) {
+function Card({ p, i, onOpen }: { p: Product; i: number; onOpen: (p: Product) => void }) {
   const off = p.mrp && p.mrp > p.price ? Math.round((1 - p.price / p.mrp) * 100) : 0;
   return (
-    <button
-      onClick={() => onOpen(p)}
-      onPointerMove={tilt}
-      onPointerLeave={untilt}
-      style={{ animationDelay: `${Math.min(i, 8) * 60}ms` }}
-      className="card group flex animate-[rise_0.9s_var(--ease-dream)_both] flex-col bg-white p-5 text-left ring-1 ring-ink/5"
-    >
-      <div className="relative aspect-[4/4.2] overflow-hidden rounded-[1.3rem] bg-gradient-to-b from-mist to-[#fdf1f4]">
-        <span
-          className="absolute inset-[15%] rounded-full opacity-50 blur-2xl transition-all duration-700 group-hover:inset-[5%] group-hover:opacity-90"
-          style={{ background: `radial-gradient(closest-side, ${p.accent || (p.kind === "renewed" ? "#ffa3b4" : "#93a9ff")}, transparent)` }}
-        />
-        <div className="lift absolute inset-[8%] transition-transform duration-700 ease-[var(--ease-dream)] group-hover:scale-[1.06]">
-          <ProductVisual p={p} sizes="(min-width:1536px) 22vw, (min-width:1024px) 30vw, (min-width:640px) 46vw, 90vw" />
-        </div>
-        <div className="absolute left-3 top-3 flex gap-1.5">
-          <span className={`${p.kind === "new" ? "badge-new" : "badge-renewed"} bg-white/85 backdrop-blur`}>{p.kind === "new" ? "Brand New" : p.grade}</span>
-          {off > 0 && <span className="rounded-full bg-ink px-2.5 py-1 font-mono text-[0.64rem] text-white">−{off}%</span>}
-        </div>
-        {p.stock === 0 && <span className="absolute bottom-3 left-3 rounded-full bg-white/85 px-3 py-1 text-[0.72rem] backdrop-blur">Ask for availability</span>}
+    <button onClick={() => onOpen(p)} style={{ animationDelay: `${Math.min(i, 8) * 50}ms` }} className="group animate-[up_0.8s_var(--ease-out)_both] text-left">
+      <div className="relative aspect-[4/5] overflow-hidden bg-bone">
+        <Photo p={p} className="absolute inset-[10%] size-[80%] transition-all duration-700 ease-[var(--ease-out)] group-hover:scale-[1.04]" />
+        {p.images[1] && <Photo p={p} i={1} className="absolute inset-[10%] size-[80%] opacity-0 transition-opacity duration-700 group-hover:opacity-100" />}
+        <span className={`t-label absolute left-3 top-3 ${p.kind === "new" ? "dot-new" : "dot-renewed"}`}>{p.kind === "new" ? "New" : p.grade}</span>
+        {off > 0 && <span className="t-label absolute right-3 top-3 tnum">−{off}%</span>}
+        {p.stock === 0 && <span className="t-label absolute bottom-3 left-3 text-stone">Ask for availability</span>}
+        <span className="t-label absolute bottom-3 right-3 translate-y-2 opacity-0 transition-all duration-500 group-hover:translate-y-0 group-hover:opacity-100">View →</span>
       </div>
-      <div className="mt-5 flex items-start justify-between gap-3 px-1">
-        <div className="min-w-0">
-          <div className="text-[0.75rem] text-ink/45">{p.brand}</div>
-          <h3 className="mt-0.5 truncate text-[1.2rem] font-medium tracking-tight">{p.name}</h3>
-          <div className="mt-1 text-[0.82rem] text-ink/55">{[p.ram && `${p.ram} RAM`, p.storage, p.color].filter(Boolean).join(" · ")}</div>
-        </div>
-        <div className="shrink-0 text-right">
-          <div className="text-[1.15rem] font-semibold">{inr(p.price)}</div>
-          {off > 0 && <div className="text-[0.8rem] text-ink/40 line-through">{inr(p.mrp!)}</div>}
-        </div>
+      <div className="flex flex-col gap-x-3 pt-3 text-[0.92rem] sm:flex-row sm:items-baseline sm:justify-between">
+        <span className="line-clamp-2 sm:truncate">
+          {p.brand} {p.name}
+        </span>
+        <span className="tnum shrink-0">
+          {inr(p.price)}
+          {off > 0 && <span className="ml-2 text-[0.8rem] text-stone line-through sm:hidden">{inr(p.mrp!)}</span>}
+        </span>
+      </div>
+      <div className="flex justify-between gap-3 text-[0.82rem] text-stone">
+        <span className="truncate">{[p.ram && `${p.ram} RAM`, p.storage, p.color].filter(Boolean).join(" · ")}</span>
+        {off > 0 && <span className="tnum hidden line-through opacity-70 sm:inline">{inr(p.mrp!)}</span>}
       </div>
     </button>
   );

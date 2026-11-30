@@ -1,16 +1,25 @@
 import "server-only";
-import { createClient } from "@libsql/client";
-import { cacheLife, cacheTag } from "next/cache";
+import { createClient, type Client } from "@libsql/client/web";
 import { DEFAULT_SETTINGS, type Product, type Settings, type Site } from "./types";
 
-export const db = createClient({
-  url: process.env.TURSO_DATABASE_URL || "file:local.db",
-  authToken: process.env.TURSO_AUTH_TOKEN,
+let client: Client | undefined;
+/** Created on first query, so builds (which have no DB secrets) never touch it. */
+export const db = new Proxy({} as Client, {
+  get(_, key) {
+    client ??= createClient({
+      // https:// = plain HTTP per query; libsql:// would hold a WebSocket, which Workers can't share across requests
+      url: (process.env.TURSO_DATABASE_URL ?? "").replace(/^libsql:/, "https:"),
+      authToken: process.env.TURSO_AUTH_TOKEN,
+    });
+    const v = client[key as keyof Client];
+    return typeof v === "function" ? v.bind(client) : v;
+  },
 });
 
-let migrated: Promise<unknown> | undefined;
-export function ready() {
-  migrated ??= db.batch(
+let migrated = false;
+export async function ready() {
+  if (migrated) return;
+  await db.batch(
     [
       `CREATE TABLE IF NOT EXISTS admins(id INTEGER PRIMARY KEY, email TEXT UNIQUE NOT NULL, pass TEXT NOT NULL)`,
       `CREATE TABLE IF NOT EXISTS sessions(token_hash TEXT PRIMARY KEY, admin_id INTEGER NOT NULL, expires INTEGER NOT NULL)`,
@@ -22,19 +31,16 @@ export function ready() {
         featured INTEGER NOT NULL DEFAULT 0, published INTEGER NOT NULL DEFAULT 1,
         stock INTEGER NOT NULL DEFAULT 1, sort INTEGER NOT NULL DEFAULT 0,
         created INTEGER NOT NULL DEFAULT (unixepoch()))`,
-      // shortcut: photos are stored as WebP BLOBs in Turso (fine for a few hundred phones); move to R2/S3 if the catalog reaches thousands
-      `CREATE TABLE IF NOT EXISTS images(id INTEGER PRIMARY KEY, product_id INTEGER NOT NULL, data BLOB NOT NULL, sort INTEGER NOT NULL DEFAULT 0)`,
+      // shortcut: photos are stored as BLOBs in Turso (fine for a few hundred phones); move to R2/S3 if the catalog reaches thousands
+      `CREATE TABLE IF NOT EXISTS images(id INTEGER PRIMARY KEY, product_id INTEGER NOT NULL, data BLOB NOT NULL, sort INTEGER NOT NULL DEFAULT 0, mime TEXT NOT NULL DEFAULT 'image/webp')`,
       `CREATE INDEX IF NOT EXISTS images_product ON images(product_id)`,
       `CREATE TABLE IF NOT EXISTS enquiries(id INTEGER PRIMARY KEY, name TEXT NOT NULL, phone TEXT NOT NULL, product TEXT, message TEXT, handled INTEGER NOT NULL DEFAULT 0, created INTEGER NOT NULL DEFAULT (unixepoch()))`,
       `CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY, value TEXT NOT NULL)`,
       `CREATE TABLE IF NOT EXISTS hits(key TEXT PRIMARY KEY, n INTEGER NOT NULL, reset INTEGER NOT NULL)`,
     ],
     "write",
-  ).catch((e) => {
-    migrated = undefined;
-    throw e;
-  });
-  return migrated;
+  );
+  migrated = true;
 }
 
 export async function getSettings(): Promise<Settings> {
@@ -71,11 +77,8 @@ export async function listProducts(publicOnly: boolean): Promise<Product[]> {
   }));
 }
 
-/** Everything the public site needs, cached until an admin edit calls updateTag("site"). */
+/** Everything the public site needs. Read per request: one Turso round-trip, always fresh after admin edits. */
 export async function getSite(): Promise<Site> {
-  "use cache";
-  cacheTag("site");
-  cacheLife("days");
   const [settings, products] = await Promise.all([getSettings(), listProducts(true)]);
   return { settings, products };
 }

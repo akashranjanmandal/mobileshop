@@ -1,132 +1,54 @@
 "use client";
 
-import { useRef } from "react";
 import { GRADES } from "@/lib/types";
-import { gsap, MOTION, useGSAP } from "./motion";
-import { Btn, Split } from "./ui";
-import { tilt, untilt } from "./tilt";
+import { Lines } from "./ui";
 
 const CHECKS = [
-  ["Display", "Dead pixels, touch grid, brightness, true-tone"],
-  ["Battery", "Health %, charge cycles, heat under load"],
-  ["Cameras", "Every lens, focus, stabilisation, flash"],
-  ["Audio", "Speakers, earpiece, all microphones"],
-  ["Sensors", "Face / fingerprint, proximity, gyro, NFC"],
-  ["Body & ports", "Buttons, frame, SIM tray, charging port"],
+  ["Display", "Dead pixels, touch response across the whole panel, brightness and colour."],
+  ["Battery", "Health percentage, charge cycles and heat under load."],
+  ["Cameras", "Every lens, focus, stabilisation and flash."],
+  ["Audio", "Speakers, earpiece and every microphone."],
+  ["Sensors", "Face and fingerprint unlock, proximity, gyroscope, NFC."],
+  ["Body & ports", "Buttons, frame, SIM tray and charging port."],
 ];
 
+/** What "Certified Renewed" means, in plain words. */
 export function Renewed({ warranty }: { warranty: string }) {
-  const root = useRef<HTMLElement>(null);
-
-  useGSAP(
-    () => {
-      const mm = gsap.matchMedia();
-      mm.add(MOTION, () => {
-        const num = root.current!.querySelector<HTMLElement>("[data-n]")!;
-        const o = { v: 0 };
-        gsap.to(o, {
-          v: 32,
-          duration: 2.2,
-          ease: "power3.out",
-          onUpdate: () => (num.textContent = String(Math.round(o.v))),
-          scrollTrigger: { trigger: num, start: "top 80%", once: true },
-        });
-        gsap.from("[data-check]", {
-          x: -30,
-          opacity: 0,
-          stagger: 0.08,
-          duration: 1,
-          ease: "expo.out",
-          scrollTrigger: { trigger: "[data-checks]", start: "top 80%", once: true },
-        });
-        gsap.from("[data-tick]", { scale: 0, rotate: -90, stagger: 0.08, duration: 0.8, delay: 0.3, ease: "back.out(3)", scrollTrigger: { trigger: "[data-checks]", start: "top 80%", once: true } });
-        gsap.to("[data-ring]", { rotate: 360, duration: 30, ease: "none", repeat: -1 });
-      });
-    },
-    { scope: root },
-  );
-
   return (
-    <section id="renewed" ref={root} className="sky grain relative overflow-hidden py-24 md:py-36">
-      <div className="orb right-[-10%] top-[5%] size-[30rem] bg-red-soft" />
-      <div className="orb bottom-[0%] left-[-10%] size-[28rem] bg-blue-soft" />
-      <div className="wrap relative">
-        <p data-reveal className="eyebrow mb-6 flex items-center gap-3 text-red">
-          <span className="size-2 rounded-full bg-red" /> Certified Renewed
-        </p>
-        <h2 data-split className="display max-w-[14ch] text-[clamp(3rem,8vw,10rem)]">
-          <Split text="Renewed. *Not* just used." />
-        </h2>
-
-        <div className="mt-16 grid gap-12 lg:mt-24 lg:grid-cols-[0.9fr_1.1fr] lg:gap-20">
-          <div data-reveal className="relative grid aspect-square max-w-[30rem] place-items-center">
-            <svg data-ring viewBox="0 0 200 200" className="absolute inset-0 size-full" aria-hidden>
-              <defs>
-                <linearGradient id="rg" x1="0" x2="1">
-                  <stop offset="0" stopColor="#2a4bff" />
-                  <stop offset="1" stopColor="#ff2d4f" />
-                </linearGradient>
-                <path id="circ" d="M100,100 m-84,0 a84,84 0 1,1 168,0 a84,84 0 1,1 -168,0" />
-              </defs>
-              <circle cx="100" cy="100" r="96" fill="none" stroke="url(#rg)" strokeWidth="0.6" />
-              <text className="fill-ink/50 font-mono text-[7px] tracking-[0.3em]">
-                <textPath href="#circ">TESTED BY HAND · TESTED BY HAND · TESTED BY HAND · TESTED BY HAND ·</textPath>
-              </text>
-            </svg>
-            <div className="glass grid aspect-square w-[68%] place-items-center rounded-full text-center">
-              <div>
-                <div data-n className="display text-[clamp(6rem,14vw,13rem)] leading-none">
-                  32
-                </div>
-                <div className="eyebrow mt-2 text-ink/50">point check</div>
-              </div>
-            </div>
-          </div>
-
-          <div>
-            <ul data-checks className="divide-y divide-ink/10 border-y border-ink/10">
-              {CHECKS.map(([t, d]) => (
-                <li key={t} data-check className="flex items-center gap-5 py-5">
-                  <span data-tick className="grid size-9 shrink-0 place-items-center rounded-full bg-gradient-to-br from-blue to-red text-white">
-                    <svg viewBox="0 0 16 16" className="w-3.5" fill="none" aria-hidden>
-                      <path d="m3 8.5 3 3 7-7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                  </span>
-                  <span className="text-[1.25rem] font-medium tracking-tight">{t}</span>
-                  <span className="ml-auto hidden max-w-[18rem] text-right text-[0.9rem] text-ink/55 sm:block">{d}</span>
-                </li>
-              ))}
-            </ul>
-            <div data-reveal className="mt-8 flex flex-wrap gap-2">
-              {[`${warranty} store warranty`, "Bill & box", "Data wiped securely", "Try before you pay"].map((x) => (
-                <span key={x} className="chip bg-white/60">
-                  {x}
-                </span>
-              ))}
-            </div>
-          </div>
+    <section id="renewed" className="bg-ink py-24 text-paper md:py-36">
+      <div className="px-page grid gap-14 lg:grid-cols-[1fr_1.15fr] lg:gap-24">
+        <div className="lg:sticky lg:top-28 lg:self-start">
+          <p className="t-label dot-renewed text-ash" data-fade>
+            Certified Renewed
+          </p>
+          <h2 className="t-display mt-6 text-[clamp(2.8rem,5.6vw,6.8rem)]">
+            <Lines lines={["Renewed.", "Not just used."]} />
+          </h2>
+          <p className="mt-6 max-w-[28rem] leading-relaxed text-ash" data-fade>
+            Every pre-owned phone we sell is wiped, tested against 32 points, graded honestly and backed by a {warranty} store warranty. If it doesn’t pass, it doesn’t reach the shelf.
+          </p>
         </div>
 
-        <div className="mt-20 grid gap-5 md:grid-cols-3 lg:mt-28">
-          {GRADES.map((g, i) => (
-            <div key={g.name} data-reveal>
-            <article onPointerMove={tilt} onPointerLeave={untilt} className="card glass h-full p-8 lg:p-10">
-              <div className="lift">
-                <div className="flex items-center justify-between">
-                  <span className="eyebrow text-ink/45">Grade 0{i + 1}</span>
-                  <span className={`size-3 rounded-full ${["bg-blue", "bg-[#7c5cff]", "bg-red"][i]}`} />
-                </div>
-                <h3 className="display mt-10 text-[clamp(3rem,4.5vw,5rem)]">{g.name}</h3>
-                <p className="mt-4 text-ink/60">{g.line}</p>
+        <div>
+          <ul className="border-t border-white/12">
+            {CHECKS.map(([t, d], i) => (
+              <li key={t} className="grid grid-cols-[2.5rem_1fr] gap-x-4 border-b border-white/12 py-6 md:grid-cols-[3rem_14rem_1fr] md:py-7" data-fade>
+                <span className="t-label tnum pt-2 text-ash">{String(i + 1).padStart(2, "0")}</span>
+                <h3 className="t-title text-[1.7rem]">{t}</h3>
+                <p className="col-start-2 mt-2 text-[0.92rem] leading-relaxed text-ash md:col-start-3 md:mt-1.5">{d}</p>
+              </li>
+            ))}
+          </ul>
+
+          <div className="mt-16 grid gap-6 sm:grid-cols-3">
+            {GRADES.map((g, i) => (
+              <div key={g.name} className="border-t border-white/25 pt-4" data-fade>
+                <p className="t-label tnum text-ash">Grade {i + 1}</p>
+                <p className="t-title mt-3 text-[1.9rem]">{g.name}</p>
+                <p className="mt-2 text-[0.88rem] leading-relaxed text-ash">{g.line}</p>
               </div>
-            </article>
-            </div>
-          ))}
-        </div>
-        <div data-reveal className="mt-12 flex justify-center">
-          <Btn href="#shelf" variant="ghost">
-            See renewed phones
-          </Btn>
+            ))}
+          </div>
         </div>
       </div>
     </section>

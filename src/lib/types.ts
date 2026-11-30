@@ -25,8 +25,8 @@ export type Product = {
 
 export const DEFAULT_SETTINGS = {
   store_name: "Halo Mobiles",
-  hero_title: "Every phone has a *story.* Find yours.",
-  hero_sub: "Brand-new flagships and Certified Renewed phones — hand-checked, honestly priced, waiting for you to hold in store.",
+  hero_title: "Every phone has a story. Find yours.",
+  hero_sub: "Brand-new flagships and Certified Renewed phones. Hand-checked, honestly priced, and waiting for you to hold in store.",
   phone: "+91 98765 43210",
   whatsapp: "919876543210",
   email: "hello@example.com",
@@ -41,7 +41,7 @@ export const DEFAULT_SETTINGS = {
 export type Settings = typeof DEFAULT_SETTINGS;
 export const SETTING_LABELS: Record<keyof Settings, string> = {
   store_name: "Store name",
-  hero_title: "Hero headline (wrap a word in *stars* for the gradient)",
+  hero_title: "Hero headline",
   hero_sub: "Hero paragraph",
   phone: "Phone (display)",
   whatsapp: "WhatsApp number (digits with country code)",

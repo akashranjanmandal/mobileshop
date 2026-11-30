@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Store admin", robots: { index: false
 
 export default function AdminPage() {
   return (
-    <Suspense fallback={<div className="night grid min-h-[100svh] place-items-center text-white/50">Loading your store…</div>}>
+    <Suspense fallback={<div className="grid min-h-[100svh] place-items-center bg-ink text-ash">Loading your store…</div>}>
       <Panel />
     </Suspense>
   );

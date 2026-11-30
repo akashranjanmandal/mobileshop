@@ -1,23 +1,28 @@
 "use server";
 
-import { refresh, updateTag } from "next/cache";
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import sharp from "sharp";
 import { db } from "@/lib/db";
 import { clientIp, hashPassword, limited, login, logout, requireAdmin, verifyPassword } from "@/lib/auth";
 import { DEFAULT_SETTINGS } from "@/lib/types";
 
 type Result = { error?: string; id?: number };
 
+/** Trust the bytes, not the filename or the browser's content-type. */
+function sniffImage(b: Uint8Array) {
+  if (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return "image/jpeg";
+  if (b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47) return "image/png";
+  const t = (i: number, n: number) => String.fromCharCode(...b.subarray(i, i + n));
+  if (t(0, 4) === "RIFF" && t(8, 4) === "WEBP") return "image/webp";
+  return null;
+}
+
 const str = (v: unknown, max = 200) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 const int = (v: unknown) => {
   const n = Number(v);
   return v !== "" && v != null && Number.isFinite(n) && n >= 0 ? Math.round(n) : null;
 };
-function changed() {
-  updateTag("site");
-  refresh();
-}
+const changed = () => revalidatePath("/", "layout");
 
 export async function loginAction(_: unknown, form: FormData): Promise<Result> {
   if (await limited(`login:${await clientIp()}`, 8, 15 * 60_000)) return { error: "Too many attempts. Try again in 15 minutes." };
@@ -108,18 +113,11 @@ export async function uploadImages(productId: number, form: FormData): Promise<R
   if (have + files.length > 12) return { error: "Max 12 photos per phone." };
   const stmts = [];
   for (const [i, f] of files.entries()) {
-    if (f.size > 8 * 1024 * 1024) return { error: `${f.name} is over 8 MB.` };
-    try {
-      // re-encoding strips EXIF (incl. GPS) and rejects anything that isn't a real image
-      const webp = await sharp(Buffer.from(await f.arrayBuffer()), { limitInputPixels: 60_000_000 })
-        .rotate()
-        .resize({ width: 1800, height: 1800, fit: "inside", withoutEnlargement: true })
-        .webp({ quality: 84 })
-        .toBuffer();
-      stmts.push({ sql: "INSERT INTO images(product_id, data, sort) VALUES (?, ?, ?)", args: [productId, webp, have + i] });
-    } catch {
-      return { error: `${f.name} is not a readable image.` };
-    }
+    if (f.size > 3 * 1024 * 1024) return { error: `${f.name} is over 3 MB.` };
+    const buf = new Uint8Array(await f.arrayBuffer());
+    const mime = sniffImage(buf);
+    if (!mime) return { error: `${f.name} is not a JPG, PNG or WebP image.` };
+    stmts.push({ sql: "INSERT INTO images(product_id, data, sort, mime) VALUES (?, ?, ?, ?)", args: [productId, buf, have + i, mime] });
   }
   await db.batch(stmts, "write");
   changed();
@@ -164,11 +162,11 @@ export async function saveSettings(b: Record<string, unknown>): Promise<Result> 
 export async function setHandled(id: number, handled: boolean) {
   await requireAdmin();
   await db.execute({ sql: "UPDATE enquiries SET handled = ? WHERE id = ?", args: [handled ? 1 : 0, id] });
-  refresh();
+  changed();
 }
 
 export async function deleteEnquiry(id: number) {
   await requireAdmin();
   await db.execute({ sql: "DELETE FROM enquiries WHERE id = ?", args: [id] });
-  refresh();
+  changed();
 }
