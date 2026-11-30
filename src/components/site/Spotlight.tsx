@@ -35,8 +35,9 @@ export function Spotlight({ products, onOpen }: { products: Product[]; onOpen: (
           <div
             ref={track}
             onScroll={(e) => setPage(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}
-            className="no-scrollbar px-page flex snap-x snap-mandatory gap-2 overflow-x-auto scroll-px-[max(1.25rem,1.4vw)]"
-            data-lenis-prevent-wheel
+            className="no-scrollbar px-page flex snap-x snap-proximity gap-2 overflow-x-auto overscroll-x-contain scroll-px-[max(1.25rem,1.4vw)]"
+            // sideways gestures belong to the carousel; vertical ones keep the page's smooth scroll
+            data-lenis-prevent-horizontal
           >
             {products.map((p) => (
               <button key={p.id} onClick={() => onOpen(p)} className="group w-[82vw] shrink-0 snap-start text-left sm:w-[46vw] lg:w-[calc((100vw-2.8vw-1rem)/3)]" data-fade>
