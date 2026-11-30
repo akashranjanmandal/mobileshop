@@ -116,7 +116,7 @@ export function gradeScreen() {
 }
 
 /** Final screen: the store greets its new owner. */
-export function welcomeScreen(store: string) {
+export function welcomeScreen(store: string, logo?: HTMLImageElement) {
   const [c, g] = base();
   const bg = g.createLinearGradient(0, 0, 0, SH);
   bg.addColorStop(0, "#ffffff");
@@ -125,26 +125,36 @@ export function welcomeScreen(store: string) {
   g.fillRect(0, 0, SW, SH);
   glow(g, SW / 2, 760, 560, "rgba(227,30,36,0.10)");
   island(g);
-  g.fillStyle = "#e31e24";
-  g.beginPath();
-  g.roundRect(SW / 2 - 110, 360, 220, 134, 18);
-  g.fill();
-  g.save();
-  g.fillStyle = "#fff";
+  if (logo?.complete && logo.naturalWidth) {
+    // the store's logo, tinted TMS red
+    const w = 440, h = (w * logo.naturalHeight) / logo.naturalWidth;
+    const t = document.createElement("canvas");
+    t.width = w;
+    t.height = h;
+    const tg = t.getContext("2d")!;
+    tg.drawImage(logo, 0, 0, w, h);
+    tg.globalCompositeOperation = "source-in";
+    tg.fillStyle = "#e31e24";
+    tg.fillRect(0, 0, w, h);
+    g.drawImage(t, (SW - w) / 2, 330);
+  }
   g.textAlign = "center";
-  g.font = `800 96px ${font()}`;
-  g.setTransform(1, 0, -0.24, 1, 112, 0);
-  g.fillText("tms", SW / 2, 462);
-  g.restore();
-  g.textAlign = "center";
+  let y = 620;
+  if (!logo?.naturalWidth) {
+    // no logo image: write the name instead
+    g.fillStyle = "#111";
+    g.font = `400 92px ${font()}`;
+    const words = store.split(" ");
+    const lines = words.length > 1 ? [words.slice(0, Math.ceil(words.length / 2)).join(" "), words.slice(Math.ceil(words.length / 2)).join(" ")] : [store];
+    lines.forEach((l, i) => g.fillText(l, SW / 2, 660 + i * 100));
+    y = 680 + lines.length * 100;
+  }
   g.fillStyle = "#111";
-  g.font = `400 92px ${font()}`;
-  const words = store.split(" ");
-  const lines = words.length > 1 ? [words.slice(0, Math.ceil(words.length / 2)).join(" "), words.slice(Math.ceil(words.length / 2)).join(" ")] : [store];
-  lines.forEach((l, i) => g.fillText(l, SW / 2, 660 + i * 100));
-  g.fillStyle = "#6b6a66";
-  g.font = `400 36px ${font()}`;
-  g.fillText("Welcome home.", SW / 2, 660 + lines.length * 100 + 20);
+  g.font = `400 64px ${font()}`;
+  g.fillText("Welcome home.", SW / 2, y + 60);
+  g.fillStyle = "#666";
+  g.font = `400 30px ${font()}`;
+  g.fillText("Egra · Digha More", SW / 2, y + 120);
   g.fillStyle = "rgba(10,10,11,0.75)";
   g.beginPath();
   g.roundRect(SW / 2 - 120, SH - 34, 240, 10, 5);

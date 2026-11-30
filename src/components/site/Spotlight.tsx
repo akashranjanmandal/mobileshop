@@ -19,7 +19,7 @@ export function Spotlight({ products, onOpen }: { products: Product[]; onOpen: (
   return (
     <section id="phones" data-theme="light" className="bg-paper pb-20 pt-24 md:pb-28 md:pt-36">
       <h2 className="t-mega px-page text-[clamp(3.2rem,9.3vw,19rem)]">
-        <Lines lines={["New.", "Renewed.", "Never second best."]} />
+        <Lines lines={["New.", "Renewed.", <span key="r" className="text-red">Never second best.</span>]} />
       </h2>
 
       {products.length > 0 && (
@@ -35,7 +35,8 @@ export function Spotlight({ products, onOpen }: { products: Product[]; onOpen: (
           <div
             ref={track}
             onScroll={(e) => setPage(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}
-            className="no-scrollbar px-page flex snap-x snap-proximity gap-2 overflow-x-auto overscroll-x-contain scroll-px-[max(1.25rem,1.4vw)]"
+            className="no-scrollbar px-page flex snap-x snap-proximity gap-2 overflow-x-auto overflow-y-hidden scroll-px-[max(1.25rem,1.4vw)]"
+            // overflow-y-hidden: without it the row is also a (empty) vertical scroller and phones trap vertical swipes in it.
             // sideways gestures belong to the carousel; vertical ones keep the page's smooth scroll
             data-lenis-prevent-horizontal
           >

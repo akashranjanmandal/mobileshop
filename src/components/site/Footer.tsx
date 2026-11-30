@@ -16,7 +16,7 @@ export function Footer({ s }: { s: Settings }) {
     <footer data-theme="dark" className="overflow-hidden bg-ink text-paper">
       <div className="px-page grid gap-10 pt-16 text-[0.9rem] sm:grid-cols-2 lg:grid-cols-4">
         <div>
-          <Mark />
+          <Mark className="h-14 text-white" />
           <p className="mt-5 max-w-[18rem] text-ash">New and Certified Renewed phones in Egra. Browse here, buy in store.</p>
         </div>
         <ul className="space-y-1.5">

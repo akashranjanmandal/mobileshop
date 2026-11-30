@@ -37,7 +37,7 @@ function panel(w: number, h: number, r: number) {
 
 type Finish = { back?: string; frame?: string };
 
-export function Phone({ store, back = "#c8161d", frame = "#c9ccd3", still = false }: { store: string; still?: boolean } & Finish) {
+export function Phone({ store, back = "#eeeef0", frame = "#d5d7dc", still = false }: { store: string; still?: boolean } & Finish) {
   const group = useRef<THREE.Group>(null);
   const grade = useRef<THREE.MeshBasicMaterial>(null);
   const welcome = useRef<THREE.MeshBasicMaterial>(null);
@@ -67,10 +67,12 @@ export function Phone({ store, back = "#c8161d", frame = "#c9ccd3", still = fals
 
   // repaint once the web fonts are ready (canvas text can't use a font that hasn't loaded)
   useEffect(() => {
-    document.fonts.ready.then(() => {
+    const logo = new Image();
+    logo.src = "/tms-logo.png";
+    Promise.all([document.fonts.ready, logo.decode().catch(() => {})]).then(() => {
       tex.lock.image = lockScreen(store);
       tex.grade.image = gradeScreen();
-      tex.welcome.image = welcomeScreen(store);
+      tex.welcome.image = welcomeScreen(store, logo);
       Object.values(tex).forEach((t) => (t.needsUpdate = true));
     });
   }, [tex, store]);
@@ -211,7 +213,7 @@ export default function PhoneScene({ store, active }: { store: string; active: b
       <Studio />
       <directionalLight position={[3, 4, 5]} intensity={0.6} />
       <Phone store={store} />
-      {!lite && <Sparkles count={60} scale={[10, 6, 4]} size={1.3} speed={0.16} opacity={0.35} color="#e31e24" noise={0.6} />}
+      {!lite && <Sparkles count={60} scale={[10, 6, 4]} size={1.3} speed={0.16} opacity={0.35} color="#ffffff" noise={0.6} />}
     </Canvas>
   );
 }

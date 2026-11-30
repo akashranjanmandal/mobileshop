@@ -132,6 +132,13 @@ html.lenis body {
 .pill-ink:hover {
   background: #26262a;
 }
+.pill-red {
+  background: var(--color-red);
+  color: #fff;
+}
+.pill-red:hover {
+  background: var(--color-red-deep);
+}
 .pill-line {
   border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
 }
@@ -170,12 +177,12 @@ html.lenis body {
   height: 3.6rem;
   padding: 0 1.25rem;
   font-size: 0.95rem;
-  background: var(--color-ink);
-  color: var(--color-paper);
+  background: var(--color-red);
+  color: #fff;
   transition: background-color 0.4s var(--ease-out);
 }
 .block-btn:hover {
-  background: #232326;
+  background: var(--color-red-deep);
 }
 .block-btn:disabled {
   opacity: 0.5;

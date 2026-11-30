@@ -8,7 +8,7 @@ export function LoginForm() {
   const [state, action, pending] = useActionState(loginAction, null);
   return (
     <form action={action} className="w-full max-w-[24rem] animate-[up_0.8s_var(--ease-out)]">
-      <Mark className="size-8" />
+      <Mark className="h-14 text-red" />
       <h1 className="t-display mt-10 text-[2.8rem]">Store admin</h1>
       <p className="mt-2 text-[0.92rem] text-ash">Phones, prices, photos and enquiries.</p>
       <div className="mt-8 grid gap-1">

@@ -117,7 +117,7 @@ function Card({ p, i, onOpen }: { p: Product; i: number; onOpen: (p: Product) =>
         <Photo p={p} className="absolute inset-[10%] size-[80%] transition-all duration-700 ease-[var(--ease-out)] group-hover:scale-[1.04]" />
         {p.images[1] && <Photo p={p} i={1} className="absolute inset-[10%] size-[80%] opacity-0 transition-opacity duration-700 group-hover:opacity-100" />}
         <span className={`t-label absolute left-3 top-3 ${p.kind === "new" ? "dot-new" : "dot-renewed"}`}>{p.kind === "new" ? "New" : p.grade}</span>
-        {off > 0 && <span className="t-label absolute right-3 top-3 tnum">−{off}%</span>}
+        {off > 0 && <span className="t-label absolute right-3 top-3 bg-red px-1.5 py-0.5 tnum text-white">−{off}%</span>}
         {p.stock === 0 && <span className="t-label absolute bottom-3 left-3 text-stone">Ask for availability</span>}
         <span className="t-label absolute bottom-3 right-3 translate-y-2 opacity-0 transition-all duration-500 group-hover:translate-y-0 group-hover:opacity-100">View →</span>
       </div>

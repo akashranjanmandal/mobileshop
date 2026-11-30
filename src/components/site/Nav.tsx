@@ -14,7 +14,7 @@ const LINKS = [
 /** Inverts over whatever is beneath it (mix-blend difference), so it reads on ink and bone alike. */
 export function Nav({ name }: { name: string }) {
   const [open, setOpen] = useState(false);
-  const [theme, setTheme] = useState("light");
+  const [theme, setTheme] = useState("red"); // the page opens on the red stage
   const dark = theme !== "light";
 
   // take the colour of whichever section sits under the bar
@@ -58,12 +58,11 @@ export function Nav({ name }: { name: string }) {
     <>
       <header className={`px-page pointer-events-none fixed inset-x-0 top-0 z-50 grid grid-cols-[1fr_auto_1fr] items-center py-4 transition-colors duration-500 ${dark && !open ? "text-paper" : "text-ink"}`}>
         <a href="#top" onClick={(e) => (e.preventDefault(), go("#top"))} className="pointer-events-auto flex items-center gap-2.5 justify-self-start text-[0.95rem] tracking-tight" aria-label={`${name}, back to top`}>
-          <Mark invert={theme === "red" && !open} />
-          <span className="hidden sm:inline">{name}</span>
+          <Mark className={`h-9 md:h-11 ${dark && !open ? "text-white" : "text-red"}`} />
         </a>
         <nav aria-label="Primary" className="pointer-events-auto hidden gap-7 text-[0.88rem] md:flex">
           {LINKS.map(([l, h]) => (
-            <a key={h} href={h} onClick={(e) => (e.preventDefault(), go(h))} className="opacity-70 transition-opacity hover:opacity-100">
+            <a key={h} href={h} onClick={(e) => (e.preventDefault(), go(h))} className={`transition-opacity hover:opacity-100 ${dark ? "opacity-95" : "opacity-70"}`}>
               {l}
             </a>
           ))}
@@ -73,7 +72,7 @@ export function Nav({ name }: { name: string }) {
             <Pill href="#shelf" variant="line">
               Explore phones
             </Pill>
-            <Pill href="#visit" variant={dark ? "solid" : "ink"}>
+            <Pill href="#visit" variant={dark ? "solid" : "red"}>
               Visit the store
             </Pill>
           </span>
@@ -97,7 +96,7 @@ export function Nav({ name }: { name: string }) {
           ))}
         </ul>
         <div className="grid gap-2">
-          <Pill href="#shelf" onClick={() => toggle(false)} variant="ink" className="w-full justify-center !h-12">
+          <Pill href="#shelf" onClick={() => toggle(false)} variant="red" className="w-full justify-center !h-12">
             Explore phones
           </Pill>
           <Pill href="#visit" onClick={() => toggle(false)} variant="line" className="w-full justify-center !h-12">

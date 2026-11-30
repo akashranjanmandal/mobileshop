@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { GRADES, type Product, type Settings } from "@/lib/types";
 import { gsap, MOTION, useGSAP } from "./motion";
 import { pose, scene } from "./three/pose";
+import { Chevrons } from "./Chevrons";
 import { Pill } from "./ui";
 
 const PhoneScene = dynamic(() => import("./three/PhoneScene"), { ssr: false });
@@ -67,6 +68,7 @@ export function Showcase({ s, products }: { s: Settings; products: Product[] }) 
             const n = st.progress < 0.1 ? -1 : Math.min(3, Math.floor((st.progress - 0.1) / 0.225));
             setStep(n);
             scene.kick();
+            root.current!.dataset.theme = n === 3 ? "light" : "red";
           },
         },
       });
@@ -97,23 +99,29 @@ export function Showcase({ s, products }: { s: Settings; products: Product[] }) 
       // 4 · Yours — daylight, the phone settles face-on and greets its owner
       hide(caps[2], 6.3);
       hide(q("[data-panel=grades]")[0], 6.3);
-      tl.to(q("[data-sky=mist]"), { opacity: 0.25, duration: 1 }, 6.3)
+      tl.to(q("[data-sky=day]"), { opacity: 1, duration: 1 }, 6.3)
+        .to(root.current, { color: "#111111", duration: 1 }, 6.3)
         .to(pose, { x: 0, ry: Math.PI * 2, rx: 0, rz: 0, s: 1.08, duration: 1 }, 6.3)
         .to(pose, { screen: 2, duration: 0.12 }, 6.75);
       show(caps[3], 6.9);
+      tl.fromTo(q("[data-chev]"), { yPercent: 6, rotate: 0 }, { yPercent: -8, rotate: 4, ease: "none", duration: 8.2 }, 0);
       tl.set({}, {}, 8.2);
     },
     { scope: root },
   );
 
   return (
-    <section id="top" ref={root} data-theme="light" className="relative h-[480svh] bg-paper text-ink md:h-[620svh]">
+    <section id="top" ref={root} data-theme="red" className="relative h-[480svh] bg-red text-white md:h-[620svh]">
       <span id="story" className="absolute top-[100svh]" aria-hidden />
       <div className="sticky top-0 h-[100lvh] overflow-hidden">
-        {/* dreamy white: soft light, a red mist that deepens through the story; only opacity animates */}
-        <div className="absolute inset-0 bg-[radial-gradient(38%_42%_at_72%_50%,rgba(227,30,36,0.10),transparent_70%),linear-gradient(180deg,#ffffff_0%,#fafafa_60%,#f7f0f0_100%)]" />
-        <div data-sky="mist" className="absolute inset-0 opacity-0 bg-[radial-gradient(55%_48%_at_70%_55%,rgba(227,30,36,0.20),transparent_72%),radial-gradient(42%_40%_at_15%_88%,rgba(227,30,36,0.12),transparent_70%),radial-gradient(40%_35%_at_90%_10%,rgba(255,170,170,0.25),transparent_70%)]" />
-        <div className="absolute inset-x-0 top-0 h-1/3 bg-[radial-gradient(ellipse_70%_100%_at_50%_0%,rgba(255,255,255,0.9),transparent_70%)]" />
+        {/* the red panel of the TMS card: red light, the card's chevrons, a soft glow that deepens through the story */}
+        <div className="absolute inset-0 bg-[radial-gradient(45%_55%_at_70%_45%,#f0373d_0%,transparent_70%),linear-gradient(160deg,#e8242b_0%,#d81920_55%,#b5121b_100%)]" />
+        <div data-chev className="pointer-events-none absolute right-[-6%] top-1/2 h-[118%] -translate-y-1/2 max-md:left-1/2 max-md:right-auto max-md:h-[80%] max-md:-translate-x-1/2 max-md:opacity-60 md:right-[6%]">
+          <Chevrons className="h-full w-auto" />
+        </div>
+        <div data-sky="mist" className="absolute inset-0 opacity-0 bg-[radial-gradient(50%_45%_at_68%_55%,rgba(255,255,255,0.16),transparent_72%),radial-gradient(45%_40%_at_12%_90%,rgba(90,0,6,0.35),transparent_70%)]" />
+        <div data-sky="day" className="absolute inset-0 bg-paper opacity-0" />
+        <div className="absolute inset-x-0 bottom-0 h-1/3 bg-[linear-gradient(0deg,rgba(90,0,6,0.25),transparent)]" />
 
         <PhoneScene store={s.store_name} active={active} />
 
@@ -127,11 +135,11 @@ export function Showcase({ s, products }: { s: Settings; products: Product[] }) 
                 </span>
               ))}
             </h1>
-            <p data-hero-in className="mt-6 max-w-[26rem] text-[1rem] leading-relaxed text-stone">
+            <p data-hero-in className="mt-6 max-w-[26rem] text-[1rem] leading-relaxed text-white">
               {s.hero_sub}
             </p>
             <div data-hero-in className="mt-8 flex gap-2">
-              <Pill href="#shelf" variant="ink">
+              <Pill href="#shelf" variant="solid">
                 Explore phones
               </Pill>
               <Pill href="#visit" variant="line">
@@ -140,52 +148,52 @@ export function Showcase({ s, products }: { s: Settings; products: Product[] }) 
             </div>
           </div>
           <div data-hero-in className="hidden items-end justify-between md:absolute md:flex md:inset-x-[max(1.25rem,1.4vw)] md:bottom-6">
-            <p className="t-label text-stone">
-              <span className="dot-new">New</span>
+            <p className="t-label text-white">
+              <span>New</span>
               <span className="mx-3 opacity-40">/</span>
-              <span className="dot-renewed">Certified Renewed</span>
+              <span>Certified Renewed</span>
             </p>
-            <p className="t-label hidden text-stone md:block">Scroll to begin</p>
+            <p className="t-label hidden text-white md:block">Scroll to begin</p>
           </div>
         </div>
 
         {/* panels beside the phone: compact chips on phones, full lists on desktop */}
         <div data-panel="brands" className="px-page absolute inset-x-0 top-[11%] md:right-auto md:top-[16%] md:w-[min(22rem,40vw)]">
-          <p className="t-label mb-3 text-stone">On the counter today</p>
+          <p className="t-label mb-3">On the counter today</p>
           <div className="flex flex-wrap gap-1.5 md:hidden">
             {brands.map(([b, n]) => (
-              <span key={b} className="pill pill-line h-8 gap-2 bg-paper/70 px-3 text-[0.82rem]">
-                {b} <span className="tnum text-stone">{n}</span>
+              <span key={b} className="pill pill-line h-8 gap-2 bg-white/10 px-3 text-[0.82rem]">
+                {b} <span className="tnum">{n}</span>
               </span>
             ))}
           </div>
           <div className="hidden md:block">
             {brands.map(([b, n]) => (
-              <div key={b} className="flex justify-between border-t border-ink/12 py-2.5">
+              <div key={b} className="flex justify-between border-t border-current/25 py-2.5">
                 <span>{b}</span>
-                <span className="tnum text-stone">{String(n).padStart(2, "0")}</span>
+                <span className="tnum">{String(n).padStart(2, "0")}</span>
               </div>
             ))}
           </div>
         </div>
         <div data-panel="checks" className="px-page absolute inset-x-0 top-[11%] md:left-auto md:top-[16%] md:w-[min(20rem,32vw)]">
-          <p className="t-label mb-3 text-stone">32-point check</p>
+          <p className="t-label mb-3">32-point check</p>
           <div className="grid grid-cols-2 gap-x-6 md:block">
             {CHECKS.map((c) => (
-              <div key={c} data-check className="flex items-center justify-between border-t border-ink/12 py-1.5 text-[0.85rem] md:py-2.5 md:text-[1rem]">
+              <div key={c} data-check className="flex items-center justify-between border-t border-current/25 py-1.5 text-[0.85rem] md:py-2.5 md:text-[1rem]">
                 <span>{c}</span>
-                <span className="t-label text-red">Pass</span>
+                <span className="t-label">✓ Pass</span>
               </div>
             ))}
           </div>
         </div>
         <div data-panel="grades" className="px-page absolute inset-x-0 top-[11%] md:right-auto md:top-[16%] md:w-[min(24rem,40vw)]">
-          <p className="t-label mb-3 text-stone">Three honest grades</p>
+          <p className="t-label mb-3">Three honest grades</p>
           <div className="grid grid-cols-3 gap-3 md:block">
             {GRADES.map((g) => (
-              <div key={g.name} className="border-t border-ink/12 py-2 md:py-3">
+              <div key={g.name} className="border-t border-current/25 py-2 md:py-3">
                 <p className="text-[0.95rem] md:text-[1.15rem]">{g.name}</p>
-                <p className="mt-1 hidden text-[0.85rem] leading-snug text-stone md:block">{g.line}</p>
+                <p className="mt-1 hidden text-[0.85rem] leading-snug opacity-90 md:block">{g.line}</p>
               </div>
             ))}
           </div>
@@ -195,7 +203,7 @@ export function Showcase({ s, products }: { s: Settings; products: Product[] }) 
         <div className="px-page absolute inset-x-0 bottom-[calc(100lvh-100svh)] flex items-end gap-6 pb-6 md:gap-10 md:pb-10">
           <ol className={`hidden flex-col gap-2 transition-opacity duration-500 md:flex ${step < 0 ? "opacity-0" : ""}`} aria-hidden>
             {STEPS.map((st, i) => (
-              <li key={st.tag} className={`pill pill-line h-8 justify-center transition-all duration-500 ${i === step ? "w-24" : "w-11 opacity-45"}`}>
+              <li key={st.tag} className={`pill pill-line h-8 justify-center transition-all duration-500 ${i === step ? "w-24" : "w-11 opacity-70"}`}>
                 <span className="t-label">{i === step ? `0${i + 1} ${st.tag}` : `0${i + 1}`}</span>
               </li>
             ))}
@@ -204,10 +212,10 @@ export function Showcase({ s, products }: { s: Settings; products: Product[] }) 
             {STEPS.map((st, i) => (
               <div key={st.tag} data-cap className="absolute inset-x-0 bottom-0">
                 <h2 className="t-display text-[clamp(2.3rem,5vw,6rem)]">{st.title}</h2>
-                <p className="mt-3 max-w-[30rem] text-[0.98rem] leading-relaxed opacity-65">{i === 3 ? `Walk in, try it, take it home with a bill and a ${s.warranty} store warranty.` : st.sub}</p>
+                <p className="mt-3 max-w-[30rem] text-[0.98rem] leading-relaxed opacity-90">{i === 3 ? `Walk in, try it, take it home with a bill and a ${s.warranty} store warranty.` : st.sub}</p>
                 {i === 3 && (
                   <div className="mt-5 flex gap-2">
-                    <Pill href="#shelf" variant="ink">
+                    <Pill href="#shelf" variant="red">
                       See what’s in store
                     </Pill>
                     <Pill href="#visit" variant="line">

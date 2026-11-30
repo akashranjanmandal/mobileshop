@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { gsap, lenisRef } from "./motion";
+import { Chevrons } from "./Chevrons";
 import { Mark } from "./ui";
 
 /**
@@ -61,29 +62,27 @@ export function Preloader({ name }: { name: string }) {
   }, []);
 
   return (
-    <div ref={root} className="preloader px-page fixed inset-0 z-[100] flex flex-col justify-between bg-paper pb-6 pt-6 text-ink [clip-path:inset(0_0_0_0)]" aria-hidden>
+    <div ref={root} data-theme="red" className="preloader px-page fixed inset-0 z-[100] flex flex-col justify-between bg-red pb-6 pt-6 text-white [clip-path:inset(0_0_0_0)]" aria-hidden>
+      <Chevrons className="pointer-events-none absolute right-[4%] top-1/2 h-[110%] w-auto -translate-y-1/2 opacity-80 max-md:right-[-30%]" />
       <span className="line">
         <span className="flex items-center gap-3">
-          <Mark />
-          <span className="t-label text-stone">New &amp; Certified Renewed · Egra</span>
+          <span className="t-label text-white">New &amp; Certified Renewed · Egra</span>
         </span>
       </span>
-      <p className="t-display text-[clamp(3rem,9vw,10rem)]">
-        {name.split(" ").map((w, i) => (
-          <span key={i} className="line">
-            <span>{w}</span>
-          </span>
-        ))}
+      <p className="line relative" aria-label={name}>
+        <span>
+          <Mark className="h-[clamp(6rem,22vw,18rem)] text-white" />
+        </span>
       </p>
-      <div data-foot>
+      <div data-foot className="relative">
         <div className="flex items-end justify-between">
-          <span className="t-label text-stone">Opening the showroom</span>
+          <span className="t-label text-white">Opening the showroom</span>
           <span data-num className="tnum text-[clamp(1.5rem,3vw,2.5rem)] leading-none">
             000
           </span>
         </div>
-        <div className="mt-4 h-px w-full bg-ink/10">
-          <div data-bar className="h-full origin-left scale-x-0 bg-red" />
+        <div className="mt-4 h-px w-full bg-white/25">
+          <div data-bar className="h-full origin-left scale-x-0 bg-white" />
         </div>
       </div>
     </div>

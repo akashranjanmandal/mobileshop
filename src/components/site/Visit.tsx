@@ -11,7 +11,7 @@ export function Visit({ s, products }: { s: Settings; products: Product[] }) {
   return (
     <section id="visit" data-theme="light" className="bg-bone py-24 md:py-36">
       <div className="px-page">
-        <h2 className="t-mega text-[clamp(4rem,17vw,26rem)]">
+        <h2 className="t-mega text-[clamp(4rem,17vw,26rem)] text-red">
           <Lines lines={["Visit."]} />
         </h2>
 
@@ -31,7 +31,7 @@ export function Visit({ s, products }: { s: Settings; products: Product[] }) {
               ))}
             </dl>
             <div className="mt-8 flex flex-wrap gap-2" data-fade>
-              <Pill href={s.map_url} external variant="ink">
+              <Pill href={s.map_url} external variant="red">
                 Get directions
               </Pill>
               <Pill href={wa(s.whatsapp)} external variant="line">

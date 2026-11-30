@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { scrollToHash } from "./motion";
 
 /** Small pill (Autopilot-style). Label rolls on hover. Hash links scroll smoothly. */
-export function Pill({ children, href, onClick, variant = "solid", external, type = "button", className = "" }: { children: string; href?: string; onClick?: () => void; variant?: "solid" | "ink" | "line"; external?: boolean; type?: "button" | "submit"; className?: string }) {
+export function Pill({ children, href, onClick, variant = "solid", external, type = "button", className = "" }: { children: string; href?: string; onClick?: () => void; variant?: "solid" | "ink" | "line" | "red"; external?: boolean; type?: "button" | "submit"; className?: string }) {
   const cls = `pill pill-${variant} ${className}`;
   const label = (
     <span className="roll">
@@ -36,15 +36,14 @@ export function Pill({ children, href, onClick, variant = "solid", external, typ
   );
 }
 
-/** TMS badge: red block, heavy slanted "tms" — after the logo on the store's card. */
-export function Mark({ className = "", invert }: { className?: string; invert?: boolean }) {
+/** The TMS logo from the store's card. It takes the text colour: white on red, red on white. */
+export function Mark({ className = "h-10" }: { className?: string }) {
   return (
-    <svg viewBox="0 0 46 28" className={`h-7 w-auto ${className}`} role="img" aria-label="TMS">
-      <rect width="46" height="28" rx="4" fill={invert ? "#fff" : "#e31e24"} />
-      <text x="23" y="20" textAnchor="middle" fill={invert ? "#e31e24" : "#fff"} fontSize="17" fontWeight="800" fontStyle="italic" letterSpacing="-0.6" transform="skewX(-14) translate(5 0)" style={{ fontFamily: "var(--font-host)" }}>
-        tms
-      </text>
-    </svg>
+    <span
+      role="img"
+      aria-label="TMS — The Mobile Store"
+      className={`inline-block aspect-[1199/485] bg-current [mask:url(/tms-logo.png)_center/contain_no-repeat] [-webkit-mask:url(/tms-logo.png)_center/contain_no-repeat] ${className}`}
+    />
   );
 }
 

@@ -28,8 +28,7 @@ export function AdminApp({ email, products, settings, enquiries }: { email: stri
       <aside className="flex flex-col gap-6 bg-ink p-5 text-paper lg:sticky lg:top-0 lg:h-[100svh]">
         <div className="flex items-center justify-between">
           <span className="flex items-center gap-2.5 text-[0.95rem]">
-            <Mark />
-            {settings.store_name}
+            <Mark className="h-9 text-white" />
           </span>
           <a href="/" target="_blank" className="text-[0.8rem] text-ash hover:text-paper lg:hidden">
             View site
