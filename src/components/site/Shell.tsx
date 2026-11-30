@@ -11,7 +11,7 @@ export function Shell({ children }: { children: ReactNode }) {
     ScrollTrigger.config({ ignoreMobileResize: true });
     // touch screens already have native momentum scrolling — smoothing on top of it fights the finger
     if (matchMedia("(prefers-reduced-motion: reduce), (pointer: coarse)").matches) return;
-    const lenis = new Lenis({ lerp: 0.09 });
+    const lenis = new Lenis({ lerp: 0.13 });
     lenisRef.current = lenis;
     lenis.on("scroll", ScrollTrigger.update);
     const tick = (t: number) => lenis.raf(t * 1000);
@@ -27,23 +27,42 @@ export function Shell({ children }: { children: ReactNode }) {
   useGSAP(() => {
     const mm = gsap.matchMedia();
     mm.add(MOTION, () => {
+      // reveals start the moment an element peeks into view, and are quick: content must never lag the reader
       gsap.utils.toArray<HTMLElement>("[data-lines]").forEach((el) => {
         if (el.closest("[data-manual]")) return;
         gsap.from(el.querySelectorAll(".line > span"), {
-          yPercent: 105,
-          duration: 1.3,
-          stagger: 0.08,
+          yPercent: 100,
+          duration: 0.75,
+          stagger: 0.05,
           ease: "expo.out",
-          scrollTrigger: { trigger: el, start: "top 90%", once: true },
+          scrollTrigger: { trigger: el, start: "top bottom", once: true },
         });
       });
-      gsap.set("[data-fade]", { opacity: 0, y: 24 });
+      gsap.set("[data-fade]", { opacity: 0, y: 14 });
       ScrollTrigger.batch("[data-fade]", {
-        start: "top 92%",
+        start: "top bottom",
         once: true,
-        onEnter: (els) => gsap.to(els, { opacity: 1, y: 0, duration: 1.1, stagger: 0.07, ease: "expo.out" }),
+        onEnter: (els) => gsap.to(els, { opacity: 1, y: 0, duration: 0.6, stagger: 0.04, ease: "power3.out", overwrite: true }),
       });
     });
+
+    // trigger positions go stale when the page height changes (photos loading, the preloader lifting):
+    // re-measure whenever the document resizes, so reveals fire where the content really is
+    let t = 0;
+    const remeasure = () => {
+      clearTimeout(t);
+      t = window.setTimeout(() => ScrollTrigger.refresh(), 120);
+    };
+    const ro = new ResizeObserver(remeasure);
+    ro.observe(document.body);
+    addEventListener("load", remeasure);
+    addEventListener("preloader:done", remeasure);
+    return () => {
+      ro.disconnect();
+      clearTimeout(t);
+      removeEventListener("load", remeasure);
+      removeEventListener("preloader:done", remeasure);
+    };
   });
 
   return <>{children}</>;

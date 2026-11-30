@@ -24,9 +24,9 @@ export function Visit({ s, products }: { s: Settings; products: Product[] }) {
                 ["Phone", [s.phone, s.phone2].filter(Boolean).join("  ·  ")],
                 ["Email", s.email],
               ].map(([k, v]) => (
-                <div key={k} className="grid grid-cols-[7rem_1fr] gap-4 border-b border-ink/15 py-4 text-[1rem]" data-fade>
+                <div key={k} className="grid grid-cols-[5.5rem_minmax(0,1fr)] gap-3 border-b border-ink/15 py-4 text-[1rem] sm:grid-cols-[7rem_minmax(0,1fr)] sm:gap-4" data-fade>
                   <dt className="text-stone">{k}</dt>
-                  <dd>{v}</dd>
+                  <dd className="[overflow-wrap:anywhere]">{v}</dd>
                 </div>
               ))}
             </dl>
@@ -52,12 +52,12 @@ export function Visit({ s, products }: { s: Settings; products: Product[] }) {
             ) : (
               <form action={action}>
                 <p className="t-title text-[1.8rem]">Request a callback</p>
-                <div className="mt-4 grid gap-1 sm:grid-cols-2 sm:gap-x-8">
-                  <label className="uf">
+                <div className="mt-4 grid grid-cols-1 gap-1 sm:grid-cols-2 sm:gap-x-8">
+                  <label className="uf min-w-0">
                     <span>Name</span>
                     <input name="name" required minLength={2} maxLength={80} autoComplete="name" />
                   </label>
-                  <label className="uf">
+                  <label className="uf min-w-0">
                     <span>Phone</span>
                     <input name="phone" type="tel" inputMode="tel" required pattern="\+?[\d\s\-]{7,18}" maxLength={20} autoComplete="tel" />
                   </label>
@@ -78,7 +78,7 @@ export function Visit({ s, products }: { s: Settings; products: Product[] }) {
                   </label>
                 </div>
                 {/* honeypot: hidden from people, filled by bots */}
-                <input name="website" tabIndex={-1} autoComplete="off" aria-hidden className="absolute -left-[9999px]" />
+                <input name="website" tabIndex={-1} autoComplete="off" aria-hidden className="sr-only" />
                 {state?.error && (
                   <p role="alert" className="mt-4 text-[0.9rem] text-red">
                     {state.error}

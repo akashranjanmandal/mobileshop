@@ -63,7 +63,7 @@ export function Showcase({ s, products }: { s: Settings; products: Product[] }) 
           trigger: root.current,
           start: "top top",
           end: "bottom bottom",
-          scrub: 0.6,
+          scrub: true,
           onUpdate: (st) => {
             const n = st.progress < 0.1 ? -1 : Math.min(3, Math.floor((st.progress - 0.1) / 0.225));
             setStep(n);
@@ -111,7 +111,7 @@ export function Showcase({ s, products }: { s: Settings; products: Product[] }) 
   );
 
   return (
-    <section id="top" ref={root} data-theme="red" className="relative h-[480svh] bg-red text-white md:h-[620svh]">
+    <section id="top" ref={root} data-theme="red" className="relative h-[420svh] bg-red text-white md:h-[520svh]">
       <span id="story" className="absolute top-[100svh]" aria-hidden />
       <div className="sticky top-0 h-[100lvh] overflow-hidden">
         {/* the red panel of the TMS card: red light, the card's chevrons, a soft glow that deepens through the story */}
@@ -126,16 +126,16 @@ export function Showcase({ s, products }: { s: Settings; products: Product[] }) 
         <PhoneScene store={s.store_name} active={active} />
 
         {/* opening */}
-        <div data-hero className="px-page absolute inset-0 flex flex-col justify-between pb-6 pt-[13svh] md:justify-center md:pt-0">
+        <div data-hero className="px-page absolute inset-0 flex flex-col justify-between pb-6 pt-[13svh] md:justify-center md:pb-14 md:pt-[4.75rem] short:justify-center short:pb-14 short:pt-[4.75rem]">
           <div className="max-w-[34rem]">
-            <h1 className="t-display text-[clamp(2.7rem,5.4vw,6.6rem)]">
+            <h1 className="t-display text-[clamp(2.7rem,5.4vw,6.6rem)] [@media(max-height:520px)]:text-[2.1rem]">
               {s.hero_title.split(/(?<=\.)\s+/).map((l, i) => (
                 <span key={i} className="line">
                   <span>{l}</span>
                 </span>
               ))}
             </h1>
-            <p data-hero-in className="mt-6 max-w-[26rem] text-[1rem] leading-relaxed text-white">
+            <p data-hero-in className="mt-6 max-w-[26rem] text-[1rem] leading-relaxed text-white [@media(max-height:520px)]:hidden">
               {s.hero_sub}
             </p>
             <div data-hero-in className="mt-8 flex gap-2">
@@ -158,16 +158,16 @@ export function Showcase({ s, products }: { s: Settings; products: Product[] }) 
         </div>
 
         {/* panels beside the phone: compact chips on phones, full lists on desktop */}
-        <div data-panel="brands" className="px-page absolute inset-x-0 top-[11%] md:right-auto md:top-[16%] md:w-[min(22rem,40vw)]">
+        <div data-panel="brands" className="px-page absolute inset-x-0 top-[max(11%,5.25rem)] short:right-auto short:w-[42%] tall:right-auto tall:top-[16%] tall:w-[min(22rem,40vw)]">
           <p className="t-label mb-3">On the counter today</p>
-          <div className="flex flex-wrap gap-1.5 md:hidden">
+          <div className="flex flex-wrap gap-1.5 tall:hidden">
             {brands.map(([b, n]) => (
               <span key={b} className="pill pill-line h-8 gap-2 bg-white/10 px-3 text-[0.82rem]">
                 {b} <span className="tnum">{n}</span>
               </span>
             ))}
           </div>
-          <div className="hidden md:block">
+          <div className="hidden tall:block">
             {brands.map(([b, n]) => (
               <div key={b} className="flex justify-between border-t border-current/25 py-2.5">
                 <span>{b}</span>
@@ -176,24 +176,24 @@ export function Showcase({ s, products }: { s: Settings; products: Product[] }) 
             ))}
           </div>
         </div>
-        <div data-panel="checks" className="px-page absolute inset-x-0 top-[11%] md:left-auto md:top-[16%] md:w-[min(20rem,32vw)]">
+        <div data-panel="checks" className="px-page absolute inset-x-0 top-[max(11%,5.25rem)] short:left-auto short:w-[38%] tall:left-auto tall:top-[16%] tall:w-[min(20rem,32vw)]">
           <p className="t-label mb-3">32-point check</p>
-          <div className="grid grid-cols-2 gap-x-6 md:block">
+          <div className="grid grid-cols-2 gap-x-6 tall:block">
             {CHECKS.map((c) => (
-              <div key={c} data-check className="flex items-center justify-between border-t border-current/25 py-1.5 text-[0.85rem] md:py-2.5 md:text-[1rem]">
+              <div key={c} data-check className="flex items-center justify-between border-t border-current/25 py-1.5 text-[0.85rem] tall:py-2.5 tall:text-[1rem]">
                 <span>{c}</span>
                 <span className="t-label">✓ Pass</span>
               </div>
             ))}
           </div>
         </div>
-        <div data-panel="grades" className="px-page absolute inset-x-0 top-[11%] md:right-auto md:top-[16%] md:w-[min(24rem,40vw)]">
+        <div data-panel="grades" className="px-page absolute inset-x-0 top-[max(11%,5.25rem)] short:right-auto short:w-[42%] tall:right-auto tall:top-[16%] tall:w-[min(24rem,40vw)]">
           <p className="t-label mb-3">Three honest grades</p>
-          <div className="grid grid-cols-3 gap-3 md:block">
+          <div className="grid grid-cols-3 gap-3 tall:block">
             {GRADES.map((g) => (
-              <div key={g.name} className="border-t border-current/25 py-2 md:py-3">
-                <p className="text-[0.95rem] md:text-[1.15rem]">{g.name}</p>
-                <p className="mt-1 hidden text-[0.85rem] leading-snug opacity-90 md:block">{g.line}</p>
+              <div key={g.name} className="border-t border-current/25 py-2 tall:py-3">
+                <p className="text-[0.95rem] tall:text-[1.15rem]">{g.name}</p>
+                <p className="mt-1 hidden text-[0.85rem] leading-snug opacity-90 tall:block">{g.line}</p>
               </div>
             ))}
           </div>
@@ -212,7 +212,7 @@ export function Showcase({ s, products }: { s: Settings; products: Product[] }) 
             {STEPS.map((st, i) => (
               <div key={st.tag} data-cap className="absolute inset-x-0 bottom-0">
                 <h2 className="t-display text-[clamp(2.3rem,5vw,6rem)]">{st.title}</h2>
-                <p className="mt-3 max-w-[30rem] text-[0.98rem] leading-relaxed opacity-90">{i === 3 ? `Walk in, try it, take it home with a bill and a ${s.warranty} store warranty.` : st.sub}</p>
+                <p className="mt-3 max-w-[30rem] text-[0.98rem] leading-relaxed opacity-90 [@media(max-height:520px)]:hidden">{i === 3 ? `Walk in, try it, take it home with a bill and a ${s.warranty} store warranty.` : st.sub}</p>
                 {i === 3 && (
                   <div className="mt-5 flex gap-2">
                     <Pill href="#shelf" variant="red">

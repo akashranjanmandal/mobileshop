@@ -29,7 +29,7 @@ export function Footer({ s }: { s: Settings }) {
           ))}
         </ul>
         <ul className="space-y-1.5 text-ash">
-          <li>{s.address}</li>
+          <li className="[overflow-wrap:anywhere]">{s.address}</li>
           <li>{s.hours}</li>
         </ul>
         <ul className="space-y-1.5">
@@ -39,7 +39,7 @@ export function Footer({ s }: { s: Settings }) {
             </a>
           </li>
           <li>
-            <a href={`mailto:${s.email}`} className="opacity-70 hover:opacity-100">
+            <a href={`mailto:${s.email}`} className="opacity-70 [overflow-wrap:anywhere] hover:opacity-100">
               {s.email}
             </a>
           </li>

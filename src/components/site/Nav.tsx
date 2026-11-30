@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { gsap, lenisRef, scrollToHash } from "./motion";
+import { gsap, lockScroll, scrollToHash, unlockScroll } from "./motion";
 import { Mark, Pill } from "./ui";
 
 const LINKS = [
@@ -39,12 +39,12 @@ export function Nav({ name }: { name: string }) {
     setOpen(next);
     const el = panel.current!;
     if (next) {
-      lenisRef.current?.stop();
+      lockScroll();
       gsap.set(el, { display: "flex" });
       gsap.fromTo(el, { clipPath: "inset(0 0 100% 0)" }, { clipPath: "inset(0 0 0% 0)", duration: 0.8, ease: "expo.inOut" });
       gsap.fromTo(el.querySelectorAll(".line > span"), { yPercent: 105 }, { yPercent: 0, duration: 0.9, stagger: 0.05, delay: 0.25, ease: "expo.out" });
     } else {
-      lenisRef.current?.start();
+      unlockScroll();
       gsap.to(el, { clipPath: "inset(0 0 100% 0)", duration: 0.6, ease: "expo.inOut", onComplete: () => void gsap.set(el, { display: "none" }) });
     }
   };
@@ -76,7 +76,7 @@ export function Nav({ name }: { name: string }) {
               Visit the store
             </Pill>
           </span>
-          <button onClick={() => toggle(!open)} aria-expanded={open} aria-controls="menu" className="pill pill-line md:hidden">
+          <button onClick={() => toggle(!open)} aria-expanded={open} aria-controls="menu" className="pill pill-line h-[44px] min-w-[44px] px-5 md:hidden">
             {open ? "Close" : "Menu"}
           </button>
         </div>

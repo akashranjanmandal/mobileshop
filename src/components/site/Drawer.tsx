@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { GRADES, inr, type Product, type Settings } from "@/lib/types";
-import { lenisRef } from "./motion";
+import { lockScroll, unlockScroll } from "./motion";
 import { Photo } from "./Photo";
 import { tel, wa } from "./ui";
 
@@ -16,7 +16,7 @@ export function Drawer({ p, s, onClose }: { p: Product | null; s: Settings; onCl
     if (p && !d.open) {
       setImg(0);
       d.showModal();
-      lenisRef.current?.stop();
+      lockScroll();
     }
   }, [p]);
 
@@ -32,7 +32,7 @@ export function Drawer({ p, s, onClose }: { p: Product | null; s: Settings; onCl
       className="drawer"
       aria-label={p ? `${p.brand} ${p.name}` : "Product"}
       onClose={() => {
-        lenisRef.current?.start();
+        unlockScroll();
         onClose();
       }}
       onClick={(e) => e.target === ref.current && close()}
@@ -41,12 +41,13 @@ export function Drawer({ p, s, onClose }: { p: Product | null; s: Settings; onCl
         <div className="flex h-full flex-col">
           <div className="flex items-center justify-between border-b border-ink/10 px-5 py-4">
             <span className={`t-label ${p.kind === "new" ? "dot-new" : "dot-renewed"}`}>{p.kind === "new" ? "Brand new · sealed box" : `Certified Renewed · ${p.grade}`}</span>
-            <button onClick={close} className="text-[0.9rem] opacity-60 transition-opacity hover:opacity-100">
+            <button onClick={close} className="pill pill-line h-10 px-4">
               Close
             </button>
           </div>
 
-          <div className="flex-1 overflow-y-auto overscroll-contain" data-lenis-prevent>
+          {/* autofocus here so opening the sheet doesn't throw a focus ring onto the Close button */}
+          <div tabIndex={-1} autoFocus className="flex-1 overflow-y-auto overscroll-contain outline-none" data-lenis-prevent>
             <div className="relative aspect-square bg-bone">
               <Photo key={img} p={p} i={img} eager className="absolute inset-[8%] size-[84%] animate-[fade_0.5s_ease]" />
               {p.images.length > 1 && (

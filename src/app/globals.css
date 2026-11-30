@@ -20,6 +20,9 @@
   --ease-io: cubic-bezier(0.65, 0, 0.35, 1);
 }
 
+@custom-variant short (@media (max-height: 599px) and (orientation: landscape));
+@custom-variant tall (@media (min-width: 768px) and (min-height: 600px));
+
 /* 1rem: 15px on phones → ~16px laptop → ~27px on a 4K TV */
 html {
   font-size: clamp(15px, 0.32vw + 11.5px, 30px);
@@ -369,5 +372,14 @@ details[open] .answer {
   to {
     opacity: 0;
     visibility: hidden;
+  }
+}
+
+/* iOS Safari zooms the page into any form field with text under 16px — never let that happen */
+@media (pointer: coarse) {
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
   }
 }

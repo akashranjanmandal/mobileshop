@@ -77,11 +77,12 @@ export function Phone({ store, back = "#eeeef0", frame = "#d5d7dc", still = fals
 
   useFrame((state, dt) => {
     const g = group.current!;
-    const phone = size.width < 768;
+    const phone = size.width < 768 && size.height > size.width; // portrait phones only; landscape uses the desktop composition
     const t = still ? 0 : state.clock.elapsedTime;
-    const k = 1 - Math.exp(-dt * 4.5); // frame-rate independent easing
+    const k = 1 - Math.exp(-dt * 9); // frame-rate independent easing; fast enough to feel attached to the scroll
     const tx = phone ? 0 : pose.x, ty = pose.y + (phone ? pose.my : 0) + Math.sin(t * 0.8) * 0.04;
-    const ts = pose.s * (phone ? 0.64 : 1);
+    const short = size.height < 600 && size.width > size.height; // landscape phones
+    const ts = pose.s * (phone ? 0.64 : short ? 0.8 : 1);
     g.position.x += (tx - g.position.x) * k;
     g.position.y += (ty - g.position.y) * k;
     g.rotation.x += (pose.rx + Math.sin(t * 0.6) * 0.015 - g.rotation.x) * k;
@@ -201,7 +202,7 @@ export default function PhoneScene({ store, active }: { store: string; active: b
   return (
     <Canvas
       frameloop={!active ? "never" : lite ? "demand" : "always"}
-      dpr={lite ? [1, 1.25] : [1, 1.75]}
+      dpr={lite ? [1.5, 2] : [1, 1.75]}
       onCreated={() => requestAnimationFrame(() => requestAnimationFrame(() => dispatchEvent(new Event("scene:ready"))))}
       gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
       camera={{ position: [0, 0, 9], fov: 30 }}

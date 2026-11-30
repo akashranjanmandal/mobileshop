@@ -2,7 +2,7 @@
 export const pose = {
   x: 1.55, // world units; centred on phones by the scene
   y: 0,
-  my: -1.15, // vertical offset on phones: below the headline in the opening, above the captions after
+  my: -1.36, // vertical offset on phones: below the headline in the opening, above the captions after
   rx: 0.06,
   ry: -0.42,
   rz: 0.07,

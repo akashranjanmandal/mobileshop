@@ -68,7 +68,7 @@ export function Shelf({ products, onOpen }: { products: Product[]; onOpen: (p: P
             <span className="hidden text-[0.9rem] text-stone md:block">
               Showing {list.length} {kind === "new" ? "brand-new" : "Certified Renewed"} phone{list.length === 1 ? "" : "s"}
             </span>
-            <div className="ml-auto flex w-full items-center gap-6 text-[0.9rem] md:w-auto">
+            <div className="ml-auto flex w-full flex-wrap items-center gap-x-5 gap-y-2 text-[0.9rem] md:w-auto">
               <label className="flex items-center gap-2">
                 <span className="text-stone">Brand</span>
                 <select value={brand} onChange={(e) => setBrand(e.target.value)} className="bg-transparent outline-none">
@@ -86,7 +86,7 @@ export function Shelf({ products, onOpen }: { products: Product[]; onOpen: (p: P
                   <option value="high">Price ↓</option>
                 </select>
               </label>
-              <label className="ml-auto flex-1 border-b border-ink/20 md:ml-0 md:w-48 md:flex-none">
+              <label className="ml-auto min-w-[8rem] flex-1 border-b border-ink/20 md:ml-0 md:w-48 md:flex-none">
                 <span className="sr-only">Search phones</span>
                 <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search" className="w-full bg-transparent py-1 outline-none placeholder:text-stone" />
               </label>
@@ -112,7 +112,7 @@ export function Shelf({ products, onOpen }: { products: Product[]; onOpen: (p: P
 function Card({ p, i, onOpen }: { p: Product; i: number; onOpen: (p: Product) => void }) {
   const off = p.mrp && p.mrp > p.price ? Math.round((1 - p.price / p.mrp) * 100) : 0;
   return (
-    <button onClick={() => onOpen(p)} style={{ animationDelay: `${Math.min(i, 8) * 50}ms` }} className="group animate-[up_0.8s_var(--ease-out)_both] text-left">
+    <button onClick={() => onOpen(p)} style={{ animationDelay: `${Math.min(i, 8) * 30}ms` }} className="group animate-[up_0.5s_var(--ease-out)_both] text-left">
       <div className="relative aspect-[4/5] overflow-hidden bg-bone">
         <Photo p={p} className="absolute inset-[10%] size-[80%] transition-all duration-700 ease-[var(--ease-out)] group-hover:scale-[1.04]" />
         {p.images[1] && <Photo p={p} i={1} className="absolute inset-[10%] size-[80%] opacity-0 transition-opacity duration-700 group-hover:opacity-100" />}
