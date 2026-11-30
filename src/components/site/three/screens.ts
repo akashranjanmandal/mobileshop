@@ -1,3 +1,5 @@
+import { LOGO_MARK, LOGO_W } from "@/lib/logo";
+
 /** Screen artwork for the 3D phone, painted on 2D canvases (sized to the screen's real aspect). */
 export const SW = 720;
 export const SH = 1572;
@@ -116,7 +118,7 @@ export function gradeScreen() {
 }
 
 /** Final screen: the store greets its new owner. */
-export function welcomeScreen(store: string, logo?: HTMLImageElement) {
+export function welcomeScreen() {
   const [c, g] = base();
   const bg = g.createLinearGradient(0, 0, 0, SH);
   bg.addColorStop(0, "#ffffff");
@@ -125,30 +127,19 @@ export function welcomeScreen(store: string, logo?: HTMLImageElement) {
   g.fillRect(0, 0, SW, SH);
   glow(g, SW / 2, 760, 560, "rgba(227,30,36,0.10)");
   island(g);
-  if (logo?.complete && logo.naturalWidth) {
-    // the store's logo, tinted TMS red
-    const w = 440, h = (w * logo.naturalHeight) / logo.naturalWidth;
-    const t = document.createElement("canvas");
-    t.width = w;
-    t.height = h;
-    const tg = t.getContext("2d")!;
-    tg.drawImage(logo, 0, 0, w, h);
-    tg.globalCompositeOperation = "source-in";
-    tg.fillStyle = "#e31e24";
-    tg.fillRect(0, 0, w, h);
-    g.drawImage(t, (SW - w) / 2, 330);
-  }
+  // the store's logo, in TMS red
+  const lw = 480, k = lw / LOGO_W;
+  g.save();
+  g.translate((SW - lw) / 2, 330);
+  g.scale(k, k);
+  g.fillStyle = "#e31e24";
+  g.fill(new Path2D(LOGO_MARK), "evenodd");
   g.textAlign = "center";
-  let y = 620;
-  if (!logo?.naturalWidth) {
-    // no logo image: write the name instead
-    g.fillStyle = "#111";
-    g.font = `400 92px ${font()}`;
-    const words = store.split(" ");
-    const lines = words.length > 1 ? [words.slice(0, Math.ceil(words.length / 2)).join(" "), words.slice(Math.ceil(words.length / 2)).join(" ")] : [store];
-    lines.forEach((l, i) => g.fillText(l, SW / 2, 660 + i * 100));
-    y = 680 + lines.length * 100;
-  }
+  g.font = `600 92px ${font()}`;
+  g.fillText("The Mobile Store", 625, 462, 860);
+  g.restore();
+  g.textAlign = "center";
+  const y = 560;
   g.fillStyle = "#111";
   g.font = `400 64px ${font()}`;
   g.fillText("Welcome home.", SW / 2, y + 60);

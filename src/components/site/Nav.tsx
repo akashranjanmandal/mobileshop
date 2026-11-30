@@ -56,7 +56,7 @@ export function Nav({ name }: { name: string }) {
 
   return (
     <>
-      <header className={`px-page pointer-events-none fixed inset-x-0 top-0 z-50 grid grid-cols-[1fr_auto_1fr] items-center py-4 transition-colors duration-500 ${dark && !open ? "text-paper" : "text-ink"}`}>
+      <header className={`px-page pointer-events-none fixed inset-x-0 top-0 z-50 grid h-[4.5rem] grid-cols-[1fr_auto_1fr] items-center border-b backdrop-blur-md transition-[background-color,color,border-color] duration-500 ${open ? "border-ink/10 bg-paper text-ink" : theme === "red" ? "border-white/15 bg-red/95 text-paper" : dark ? "border-white/10 bg-ink/95 text-paper" : "border-ink/10 bg-paper/95 text-ink"}`}>
         <a href="#top" onClick={(e) => (e.preventDefault(), go("#top"))} className="pointer-events-auto flex items-center gap-2.5 justify-self-start text-[0.95rem] tracking-tight" aria-label={`${name}, back to top`}>
           <Mark className={`h-9 md:h-11 ${dark && !open ? "text-white" : "text-red"}`} />
         </a>

@@ -62,17 +62,15 @@ export function Phone({ store, back = "#eeeef0", frame = "#d5d7dc", still = fals
       t.anisotropy = 8;
       return t;
     };
-    return { lock: mk(lockScreen(store)), grade: mk(gradeScreen()), welcome: mk(welcomeScreen(store)) };
+    return { lock: mk(lockScreen(store)), grade: mk(gradeScreen()), welcome: mk(welcomeScreen()) };
   }, [store]);
 
   // repaint once the web fonts are ready (canvas text can't use a font that hasn't loaded)
   useEffect(() => {
-    const logo = new Image();
-    logo.src = "/tms-logo.png";
-    Promise.all([document.fonts.ready, logo.decode().catch(() => {})]).then(() => {
+    document.fonts.ready.then(() => {
       tex.lock.image = lockScreen(store);
       tex.grade.image = gradeScreen();
-      tex.welcome.image = welcomeScreen(store, logo);
+      tex.welcome.image = welcomeScreen();
       Object.values(tex).forEach((t) => (t.needsUpdate = true));
     });
   }, [tex, store]);

@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { LOGO_H, LOGO_MARK, LOGO_W } from "@/lib/logo";
 import { scrollToHash } from "./motion";
 
 /** Small pill (Autopilot-style). Label rolls on hover. Hash links scroll smoothly. */
@@ -36,14 +37,15 @@ export function Pill({ children, href, onClick, variant = "solid", external, typ
   );
 }
 
-/** The TMS logo from the store's card. It takes the text colour: white on red, red on white. */
+/** The TMS logo as vector art: sharp at any size. It takes the text colour (white on red, red on white). */
 export function Mark({ className = "h-10" }: { className?: string }) {
   return (
-    <span
-      role="img"
-      aria-label="TMS — The Mobile Store"
-      className={`inline-block aspect-[1199/485] bg-current [mask:url(/tms-logo.png)_center/contain_no-repeat] [-webkit-mask:url(/tms-logo.png)_center/contain_no-repeat] ${className}`}
-    />
+    <svg viewBox={`0 0 ${LOGO_W} ${LOGO_H}`} className={`w-auto ${className}`} role="img" aria-label="TMS — The Mobile Store">
+      <path fill="currentColor" fillRule="evenodd" d={LOGO_MARK} />
+      <text x="625" y="462" textAnchor="middle" textLength="860" lengthAdjust="spacingAndGlyphs" fill="currentColor" fontSize="92" fontWeight="600" style={{ fontFamily: "var(--font-host)" }}>
+        The Mobile Store
+      </text>
+    </svg>
   );
 }
 

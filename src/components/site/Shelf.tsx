@@ -63,7 +63,7 @@ export function Shelf({ products, onOpen }: { products: Product[]; onOpen: (p: P
         </div>
 
         {/* filters */}
-        <div className="sticky top-[4.2rem] z-20 -mx-[max(1.25rem,1.4vw)] border-b border-ink/10 bg-paper px-[max(1.25rem,1.4vw)] md:bg-paper/90 md:backdrop-blur-md">
+        <div className="sticky top-[4.5rem] z-20 -mx-[max(1.25rem,1.4vw)] border-b border-ink/10 bg-paper px-[max(1.25rem,1.4vw)] md:bg-paper/90 md:backdrop-blur-md">
           <div className="flex flex-wrap items-center gap-x-8 gap-y-3 py-3">
             <span className="hidden text-[0.9rem] text-stone md:block">
               Showing {list.length} {kind === "new" ? "brand-new" : "Certified Renewed"} phone{list.length === 1 ? "" : "s"}
